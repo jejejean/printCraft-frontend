@@ -1,0 +1,80 @@
+/* Custom styles for login component */
+
+/* Input styles with icons */
+:host ::ng-deep .p-input-icon-left > i {
+  left: 1rem;
+}
+
+:host ::ng-deep .p-input-icon-left > input {
+  padding-left: 3rem;
+}
+
+:host ::ng-deep .p-inputtext {
+  width: 100%;
+  padding: 0.875rem 1rem 0.875rem 3rem;
+  border: 2px solid #e5e7eb;
+  border-radius: 0.75rem;
+  font-size: 0.95rem;
+  transition: all 0.2s;
+}
+
+:host ::ng-deep .p-inputtext:enabled:hover {
+  border-color: #d1d5db;
+}
+
+:host ::ng-deep .p-inputtext:enabled:focus {
+  outline: 0 none;
+  outline-offset: 0;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: #3b82f6;
+}
+
+/* Primary button styles */
+:host ::ng-deep .p-button {
+  padding: 0.875rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 0.75rem;
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  border: none;
+  transition: all 0.3s;
+}
+
+:host ::ng-deep .p-button:enabled:hover {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+}
+
+:host ::ng-deep .p-button:enabled:active {
+  transform: translateY(0);
+}
+
+/* Divider styles */
+:host ::ng-deep .p-divider.p-divider-horizontal {
+  margin: 0;
+}
+
+:host ::ng-deep .p-divider.p-divider-horizontal:before {
+  border-top: 1px solid #e5e7eb;
+}
+
+:host ::ng-deep .p-divider .p-divider-content {
+  background-color: white;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out;
+}

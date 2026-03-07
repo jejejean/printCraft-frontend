@@ -1,0 +1,232 @@
+<div class="page-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">
+        Gestión de <span class="gradient-text">Usuarios</span>
+      </h1>
+    </div>
+    <button
+      pButton
+      label="Nuevo Usuario"
+      icon="pi pi-plus"
+      class="p-button-primary"
+      (click)="openNew()"
+    ></button>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div>
+      <p-iconfield>
+        <p-inputicon styleClass="pi pi-search" />
+        <input
+          pInputText
+          type="text"
+          [(ngModel)]="searchValue"
+          placeholder="Buscar por nombre, DNI o correo..."
+          class="flex w-96"
+        />
+      </p-iconfield>
+    </div>
+    <p-button
+      label="Exportar"
+      icon="pi pi-download"
+      [raised]="true"
+      severity="contrast"
+    />
+  </div>
+
+  <!-- Table Card -->
+  <div class="table-card">
+    <p-table
+      #dt
+      [value]="usuarios"
+      [(selection)]="selectedUsuarios"
+      [rows]="10"
+      [paginator]="true"
+      [globalFilterFields]="['nombres', 'email', 'dni', 'telefono', 'ciudad']"
+      dataKey="id"
+      currentPageReportTemplate="Mostrando del {first} al {last} de {totalRecords} registros"
+      [showCurrentPageReport]="true"
+      styleClass="p-datatable-sm "
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="pl-6">Usuario</th>
+          <th>DNI</th>
+          <th>Email </th>
+          <th>Teléfono</th>
+          <th>Ciudad</th>
+          <th>Estado</th>
+          <th style="width: 12rem" class="flex justify-center">Acciones</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-usuario>
+        <tr>
+          <td>
+            <div class="flex items-center gap-1">
+              <p-avatar
+                [label]="usuario.iniciales"
+                styleClass="mr-2"
+                [style.background]="usuario.colorAvatar"
+              />
+              <div>
+                <div class="user-name">{{ usuario.nombres }}</div>
+                <div class="user-email">{{ usuario.rol }}</div>
+              </div>
+            </div>
+          </td>
+          <td>{{ usuario.email }}</td>
+          <td class="text-center">{{ usuario.dni }}</td>
+          <td class="text-center">{{ usuario.telefono }}</td>
+          <td>{{ usuario.ciudad }}</td>
+          <td>
+            <p-tag
+              [value]="usuario.estado"
+              [severity]="getSeverity(usuario.estado)"
+              [rounded]="true"
+            ></p-tag>
+          </td>
+          <td class="text-center">
+            <div class="flex gap-2 justify-center">
+              <p-button
+                icon="pi pi-eye"
+                severity="contrast"
+                [rounded]="true"
+                [text]="true"
+                (click)="viewUsuario(usuario)"
+              />
+              <p-button
+                icon="pi pi-pencil"
+                severity="contrast"
+                [rounded]="true"
+                [text]="true"
+                (click)="editUsuario(usuario)"
+              />
+              <p-button
+                icon="pi pi-trash"
+                severity="danger"
+                [rounded]="true"
+                [text]="true"
+                (click)="deleteUsuario(usuario)"
+              />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="7" class="text-center">
+            <div class="empty-state">
+              <i class="pi pi-users" style="font-size: 3rem"></i>
+              <p>No se encontraron usuarios</p>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+
+<!-- Modal Crear/Editar Usuario -->
+<p-dialog
+  [(visible)]="displayDialog"
+  [header]="isEditMode ? 'Editar Usuario' : 'Nuevo Usuario'"
+  [modal]="true"
+  [style]="{ width: '520px' }"
+  [dismissableMask]="true"
+  styleClass="custom-dialog"
+>
+  <div class="grid grid-cols-2 gap-4">
+    <div>
+      <label for="nombres">Nombres</label>
+      <input
+        pInputText
+        id="nombres"
+        [(ngModel)]="usuario.nombres"
+        class="w-full"
+      />
+    </div>
+
+    <div>
+      <label for="dni">DNI</label>
+      <input
+        pInputText
+        id="dni"
+        [(ngModel)]="usuario.dni"
+        maxlength="8"
+        class="w-full"
+      />
+    </div>
+
+    <div>
+      <label for="telefono">Teléfono</label>
+      <input
+        pInputText
+        id="telefono"
+        [(ngModel)]="usuario.telefono"
+        class="w-full"
+      />
+    </div>
+
+    <div>
+      <label for="ciudad">Ciudad</label>
+      <p-select
+        [(ngModel)]="usuario.ciudad"
+        [options]="ciudades"
+        placeholder="Seleccionar ciudad"
+        class="w-full"
+        appendTo="body"
+      />
+    </div>
+
+    <div class="col-span-2">
+      <label for="email">Correo electrónico</label>
+      <input
+        pInputText
+        id="email"
+        [(ngModel)]="usuario.email"
+        type="email"
+        class="w-full"
+      />
+    </div>
+
+    <div *ngIf="false">
+      <label for="estado">Estado</label>
+      <p-select
+        [(ngModel)]="usuario.estado"
+        [options]="estados"
+        placeholder="Seleccionar estado"
+      />
+    </div>
+
+    <div>
+      <label for="rol">Rol</label>
+      <p-select
+        [(ngModel)]="usuario.rol"
+        [options]="roles"
+        placeholder="Seleccionar rol"
+        class="w-full"
+        appendTo="body"
+      />
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <p-button
+      label="Guardar Usuario"
+      icon="pi pi-check"
+      severity="contrast"
+      (click)="saveUsuario()"
+    />
+  </ng-template>
+</p-dialog>
+
+<!-- Confirmation Dialog -->
+<p-confirmDialog styleClass="custom-confirm-dialog"></p-confirmDialog>
+
+<!-- Toast -->
+<p-toast position="top-right"></p-toast>

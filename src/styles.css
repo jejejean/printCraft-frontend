@@ -1,1 +1,116 @@
-/* You can add global styles to this file, and also import other style files */
+/* PrimeIcons */
+@import "primeicons/primeicons.css";
+
+/* Tailwind CSS */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* PrimeNG 18 Base Styles */
+:root {
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+}
+
+/* ============================================
+   VARIABLES DE TEMA - PRINTCRAFT
+   ============================================ */
+
+/* TEMA OSCURO (por defecto) */
+:root,
+.dark-theme {
+  /* Colores de fondo */
+  --bg-primary: #1a1f2e;
+  --bg-secondary: #111118;
+  --bg-tertiary: #1e1e2e;
+  --bg-card: rgba(17, 17, 24, 0.6);
+  --bg-hover: rgba(124, 92, 252, 0.1);
+
+  /* Colores de texto */
+  --text-primary: #e8e8f0;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b6b80;
+  --text-inverse: #1a1a1a;
+
+  /* Colores de borde */
+  --border-primary: #1e1e2e;
+  --border-secondary: rgba(124, 92, 252, 0.2);
+  --border-focus: #7c5cfc;
+
+  /* Colores de acento */
+  --accent-primary: #7c5cfc;
+  --accent-secondary: #fc5cf5;
+  --accent-gradient: linear-gradient(135deg, #7c5cfc, #fc5cf5);
+
+  /* Estados */
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  --color-error: #f87171;
+  --color-info: #60a5fa;
+
+  /* Sombras */
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 20px rgba(124, 92, 252, 0.3);
+
+  /* Opacidades */
+  --opacity-disabled: 0.5;
+  --opacity-hover: 0.8;
+}
+
+/* TEMA CLARO */
+.light-theme {
+  /* Colores de fondo */
+  --bg-primary: #f8f9fa;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #e9ecef;
+  --bg-card: rgba(255, 255, 255, 0.95);
+  --bg-hover: rgba(124, 92, 252, 0.08);
+
+  /* Colores de texto */
+  --text-primary: #1a1a1a;
+  --text-secondary: #4b5563;
+  --text-muted: #9ca3af;
+  --text-inverse: #ffffff;
+
+  /* Colores de borde */
+  --border-primary: #e5e7eb;
+  --border-secondary: rgba(124, 92, 252, 0.25);
+  --border-focus: #7c5cfc;
+
+  /* Colores de acento (mantienen el mismo color en ambos temas) */
+  --accent-primary: #7c5cfc;
+  --accent-secondary: #fc5cf5;
+  --accent-gradient: linear-gradient(135deg, #7c5cfc, #fc5cf5);
+
+  /* Estados */
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+  --color-info: #3b82f6;
+
+  /* Sombras */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
+  --shadow-glow: 0 0 20px rgba(124, 92, 252, 0.2);
+
+  /* Opacidades */
+  --opacity-disabled: 0.4;
+  --opacity-hover: 0.9;
+}
+
+/* Transiciones suaves para el cambio de tema */
+* {
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* Aplicar colores base al body */
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}

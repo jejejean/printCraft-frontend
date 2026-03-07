@@ -1,0 +1,64 @@
+<div class="admin-wrapper">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-content">
+      <!-- Logo -->
+      <div class="logo-section">
+        <div class="logo-icon">
+          <i class="pi pi-print"></i>
+        </div>
+        <div class="logo-text">
+          Print<span class="gradient-text">Craft</span>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="nav-section">
+        <div class="nav-label">Administración</div>
+        <a 
+          routerLink="/admin/users" 
+          routerLinkActive="active" 
+          class="nav-item"
+        >
+          <i class="pi pi-users"></i>
+          <span>Usuarios</span>
+        </a>
+        <a 
+          routerLink="/admin/products" 
+          routerLinkActive="active" 
+          class="nav-item"
+        >
+          <i class="pi pi-box"></i>
+          <span>Productos</span>
+        </a>
+        <a 
+          routerLink="/admin/orders" 
+          routerLinkActive="active" 
+          class="nav-item"
+        >
+          <i class="pi pi-shopping-cart"></i>
+          <span>Pedidos</span>
+        </a>
+      </nav>
+
+      <!-- Logout -->
+      <div class="sidebar-footer">
+        <!-- Theme Toggle Button -->
+        <button class="nav-item theme-toggle-btn" (click)="toggleTheme()">
+          <i class="pi" [ngClass]="isDarkTheme ? 'pi-sun' : 'pi-moon'"></i>
+          <span>{{ isDarkTheme ? 'Tema Claro' : 'Tema Oscuro' }}</span>
+        </button>
+        
+        <button class="nav-item logout-btn" (click)="logout()">
+          <i class="pi pi-sign-out"></i>
+          <span>Cerrar sesión</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <router-outlet />
+  </main>
+</div>
