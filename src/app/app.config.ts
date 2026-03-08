@@ -1,6 +1,7 @@
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling, withDebugTracing } from '@angular/router';
 import { provideAnimations } from '@angular/platform-browser/animations';
+import { provideHttpClient, withFetch } from '@angular/common/http';
 import { providePrimeNG } from 'primeng/config';
 import Aura from '@primeng/themes/aura';
 
@@ -17,6 +18,7 @@ export const appConfig: ApplicationConfig = {
       //withDebugTracing() // Para debugging - remover en producción
     ), 
     provideClientHydration(),
+    provideHttpClient(withFetch()),
     provideAnimations(),
     providePrimeNG({
       theme: {

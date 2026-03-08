@@ -1,13 +1,12 @@
 export interface Usuario {
-  id: number;
+  uid: string;
   nombres: string;
-  email: string;
+  correo: string;
   dni: string;
   telefono: string;
   ciudad: string;
-  estado: 'Activo' | 'Inactivo';
-  rol: 'Cliente' | 'Administrador';
-  avatar?: string;
-  iniciales?: string;
-  colorAvatar?: string;
+  estado: 'activo' | 'inactivo';
+  rol: 'cliente' | 'admin';
+  createdAt: Date;
+  updatedAt: Date;
 }

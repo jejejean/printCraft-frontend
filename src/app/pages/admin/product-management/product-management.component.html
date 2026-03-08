@@ -1,0 +1,556 @@
+<div class="page-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">
+        Gestión de <span class="gradient-text">Productos</span>
+      </h1>
+    </div>
+    <div class="flex items-center gap-3">
+      <!-- View Toggle -->
+      <p-selectbutton 
+        [options]="viewOptions" 
+        [(ngModel)]="selectedView" 
+        optionLabel="icon" 
+        optionValue="value"
+        (onChange)="onViewChange($event)"
+      >
+        <ng-template let-item>
+          <i [class]="item.icon"></i>
+        </ng-template>
+      </p-selectbutton>
+      
+      <button
+        pButton
+        label="Nuevo Producto"
+        icon="pi pi-plus"
+        class="p-button-primary"
+        (click)="openNew()"
+      ></button>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="flex-1">
+      <p-iconfield>
+        <p-inputicon styleClass="pi pi-search" />
+        <input
+          pInputText
+          type="text"
+          [(ngModel)]="searchValue"
+          placeholder="Buscar producto por nombre o categoría..."
+          class="w-full md:w-96"
+        />
+      </p-iconfield>
+    </div>
+    <div class="flex gap-2">
+      <p-button
+        label="Categoría"
+        icon="pi pi-tag"
+        [raised]="true"
+        severity="contrast"
+      />
+      <p-button
+        label="Precio"
+        icon="pi pi-money-bill"
+        [raised]="true"
+        severity="contrast"
+      />
+    </div>
+  </div>
+
+  <!-- Grid View -->
+  <div *ngIf="selectedView === 'grid'" class="products-grid">
+    <div *ngFor="let producto of getFilteredProductos()" class="product-card-wrapper">
+      <p-card>
+        <ng-template pTemplate="header">
+          <div class="product-image-wrapper relative">
+            <div class="product-image-placeholder">
+              <span class="text-6xl">{{ producto.imagen || '📦' }}</span>
+            </div>
+            <p-tag 
+              [value]="producto.estado" 
+              [severity]="getSeverity(producto.estado)"
+              class="absolute top-3 left-3"
+            />
+            <button
+              pButton
+              icon="pi pi-ellipsis-v"
+              class="p-button-rounded p-button-text p-button-sm absolute top-3 right-3 bg-black/60 backdrop-blur"
+              [style.color]="'white'"
+            ></button>
+          </div>
+        </ng-template>
+
+        <div class="product-info">
+          <h3 class="product-name">{{ producto.nombre }}</h3>
+          <p class="product-category">{{ producto.categoria }} • {{ producto.material }}</p>
+          
+          <!-- Color dots -->
+          <div class="color-dots">
+            <div 
+              *ngFor="let color of producto.coloresDisponibles.slice(0, 5)" 
+              class="color-dot"
+              [style.background]="color"
+              [pTooltip]="getColorName(color)"
+              tooltipPosition="top"
+            ></div>
+            <span *ngIf="producto.coloresDisponibles.length > 5" class="text-xs text-gray-400">
+              +{{ producto.coloresDisponibles.length - 5 }}
+            </span>
+          </div>
+
+          <div class="product-footer">
+            <div>
+              <div class="product-price">
+                S/. {{ producto.precioBase | number:'1.2-2' }}
+                <span class="product-price-label">base</span>
+              </div>
+            </div>
+            <div class="flex gap-1">
+              <p-button
+                icon="pi pi-eye"
+                [rounded]="true"
+                [text]="true"
+                severity="contrast"
+                size="small"
+                (click)="viewProducto(producto)"
+                pTooltip="Ver"
+                tooltipPosition="top"
+              />
+              <p-button
+                icon="pi pi-pencil"
+                [rounded]="true"
+                [text]="true"
+                severity="contrast"
+                size="small"
+                (click)="editProducto(producto)"
+                pTooltip="Editar"
+                tooltipPosition="top"
+              />
+              <p-button
+                icon="pi pi-trash"
+                [rounded]="true"
+                [text]="true"
+                severity="danger"
+                size="small"
+                (click)="confirmDelete(producto)"
+                pTooltip="Eliminar"
+                tooltipPosition="top"
+              />
+            </div>
+          </div>
+        </div>
+      </p-card>
+    </div>
+
+    <!-- Add Product Card -->
+    <div class="add-product-card">
+      <button 
+        class="add-product-button"
+        (click)="openNew()"
+      >
+        <i class="pi pi-plus text-4xl mb-3"></i>
+        <span class="text-sm">Agregar Producto</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- List View (Table) -->
+  <div *ngIf="selectedView === 'list'" class="table-card">
+    <p-table
+      [value]="getFilteredProductos()"
+      [(selection)]="selectedProductos"
+      [rows]="10"
+      [paginator]="true"
+      dataKey="id"
+      styleClass="p-datatable-sm"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="pl-6">Producto</th>
+          <th>Categoría</th>
+          <th>Precio Base</th>
+          <th>Stock</th>
+          <th>Colores</th>
+          <th>Tallas</th>
+          <th>Estado</th>
+          <th class="text-center" style="width: 12rem">Acciones</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-producto>
+        <tr>
+          <td>
+            <div class="flex items-center gap-3">
+              <div class="product-image-small">
+                <span class="text-2xl">{{ producto.imagen || '📦' }}</span>
+              </div>
+              <div>
+                <div class="font-semibold text-sm">{{ producto.nombre }}</div>
+                <div class="text-xs text-gray-400">{{ producto.material }}</div>
+              </div>
+            </div>
+          </td>
+          <td>{{ producto.categoria }}</td>
+          <td class="font-semibold">S/. {{ producto.precioBase | number:'1.2-2' }}</td>
+          <td>{{ producto.stock }} unid.</td>
+          <td>
+            <div class="flex gap-1 items-center">
+              <div 
+                *ngFor="let color of producto.coloresDisponibles.slice(0, 3)" 
+                class="color-dot-small"
+                [style.background]="color"
+              ></div>
+              <span *ngIf="producto.coloresDisponibles.length > 3" class="text-xs text-gray-400">
+                +{{ producto.coloresDisponibles.length - 3 }}
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="flex gap-1 flex-wrap">
+              <p-chip 
+                *ngFor="let talla of producto.tallasDisponibles.slice(0, 3)" 
+                [label]="talla" 
+                styleClass="text-xs"
+              />
+              <span *ngIf="producto.tallasDisponibles.length > 3" class="text-xs text-gray-400 self-center">
+                +{{ producto.tallasDisponibles.length - 3 }}
+              </span>
+            </div>
+          </td>
+          <td>
+            <p-tag
+              [value]="producto.estado"
+              [severity]="getSeverity(producto.estado)"
+              [rounded]="true"
+            />
+          </td>
+          <td>
+            <div class="flex gap-2 justify-center">
+              <p-button
+                icon="pi pi-eye"
+                severity="contrast"
+                [rounded]="true"
+                [text]="true"
+                (click)="viewProducto(producto)"
+                pTooltip="Ver"
+              />
+              <p-button
+                icon="pi pi-pencil"
+                severity="info"
+                [rounded]="true"
+                [text]="true"
+                (click)="editProducto(producto)"
+                pTooltip="Editar"
+              />
+              <p-button
+                icon="pi pi-trash"
+                severity="danger"
+                [rounded]="true"
+                [text]="true"
+                (click)="confirmDelete(producto)"
+                pTooltip="Eliminar"
+              />
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="8" class="text-center py-8">
+            <i class="pi pi-inbox text-4xl text-gray-400 mb-3 block"></i>
+            <p class="text-gray-400">No se encontraron productos.</p>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+
+<!-- Dialog Crear/Editar Producto -->
+<p-dialog
+  [(visible)]="displayDialog"
+  [header]="isEditMode ? 'Editar Producto' : 'Nuevo Producto'"
+  [modal]="true"
+  [style]="{ width: '600px' }"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="product-dialog"
+>
+  <div class="dialog-content">
+    <!-- Upload Image -->
+    <div class="mb-4">
+      <label class="form-label">Imagen del Producto</label>
+      <div class="upload-zone" [class.has-image]="uploadedImage">
+        <p-fileupload
+          mode="basic"
+          accept="image/*"
+          [maxFileSize]="5000000"
+          [auto]="true"
+          chooseLabel="Subir imagen"
+          chooseIcon="pi pi-upload"
+          (onSelect)="onImageUpload($event)"
+          styleClass="upload-button"
+        />
+        <div *ngIf="uploadedImage" class="preview-image">
+          <img [src]="uploadedImage" alt="Preview" />
+        </div>
+        <div *ngIf="!uploadedImage" class="upload-placeholder">
+          <i class="pi pi-image text-4xl mb-2"></i>
+          <p class="text-sm text-gray-400">PNG, JPG hasta 5MB</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4">
+      <!-- Nombre -->
+      <div class="col-span-2">
+        <label class="form-label">Nombre del Producto *</label>
+        <input
+          pInputText
+          [(ngModel)]="currentProducto.nombre"
+          placeholder="Ej: Camiseta Premium Unisex"
+          class="w-full"
+        />
+      </div>
+
+      <!-- Precio -->
+      <div>
+        <label class="form-label">Precio Base (S/.) *</label>
+        <p-inputnumber
+          [(ngModel)]="currentProducto.precioBase"
+          mode="currency"
+          currency="PEN"
+          locale="es-PE"
+          [minFractionDigits]="2"
+          placeholder="0.00"
+          class="w-full"
+          styleClass="w-full"
+          inputStyleClass="w-full"
+        />
+      </div>
+
+      <!-- Categoría -->
+      <div>
+        <label class="form-label">Categoría *</label>
+        <p-select
+          [(ngModel)]="currentProducto.categoria"
+          [options]="categorias"
+          optionLabel="nombre"
+          optionValue="nombre"
+          placeholder="Seleccionar"
+          class="w-full"
+          styleClass="w-full"
+        />
+      </div>
+
+      <!-- Stock -->
+      <div>
+        <label class="form-label">Stock Inicial</label>
+        <p-inputnumber
+          [(ngModel)]="currentProducto.stock"
+          [showButtons]="true"
+          [min]="0"
+          placeholder="0"
+          class="w-full"
+          styleClass="w-full"
+          inputStyleClass="w-full"
+        />
+      </div>
+
+      <!-- Material -->
+      <div>
+        <label class="form-label">Material</label>
+        <input
+          pInputText
+          [(ngModel)]="currentProducto.material"
+          placeholder="Ej: 100% algodón"
+          class="w-full"
+        />
+      </div>
+
+      <!-- Descripción -->
+      <div class="col-span-2">
+        <label class="form-label">Descripción</label>
+        <textarea
+          pInputTextarea
+          [(ngModel)]="currentProducto.descripcion"
+          rows="3"
+          placeholder="Descripción del material, características..."
+          class="w-full"
+        ></textarea>
+      </div>
+
+      <!-- Colores -->
+      <div class="col-span-2">
+        <label class="form-label">Colores Disponibles</label>
+        <div class="color-selector">
+          <div
+            *ngFor="let color of coloresDisponibles"
+            class="color-option"
+            [class.selected]="color.selected"
+            (click)="color.selected = !color.selected"
+          >
+            <div class="color-circle" [style.background]="color.hexCode"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tallas -->
+      <div class="col-span-2">
+        <label class="form-label">Tallas Disponibles</label>
+        <div class="size-selector">
+          <p-chip
+            *ngFor="let talla of tallasDisponibles"
+            [label]="talla.nombre"
+            [styleClass]="talla.selected ? 'size-chip selected' : 'size-chip'"
+            (click)="talla.selected = !talla.selected"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <button
+      pButton
+      label="Cancelar"
+      icon="pi pi-times"
+      class="p-button-text"
+      (click)="hideDialog()"
+    ></button>
+    <button
+      pButton
+      label="Guardar"
+      icon="pi pi-check"
+      (click)="saveProducto()"
+    ></button>
+  </ng-template>
+</p-dialog>
+
+<!-- Dialog Ver Producto -->
+<p-dialog
+  [(visible)]="displayViewDialog"
+  header="Detalle del Producto"
+  [modal]="true"
+  [style]="{ width: '500px' }"
+  [draggable]="false"
+  [resizable]="false"
+>
+  <div *ngIf="selectedProductoView" class="view-dialog-content">
+    <div class="flex gap-5 mb-5">
+      <div class="product-image-large">
+        <span class="text-6xl">{{ selectedProductoView.imagen || '📦' }}</span>
+      </div>
+      <div class="flex-1">
+        <h2 class="text-xl font-bold mb-2">{{ selectedProductoView.nombre }}</h2>
+        <p class="text-sm text-gray-400 mb-3">
+          {{ selectedProductoView.categoria }} • {{ selectedProductoView.material }}
+        </p>
+        <div class="text-3xl font-bold gradient-text mb-1">
+          S/. {{ selectedProductoView.precioBase | number:'1.2-2' }}
+        </div>
+        <p class="text-xs text-gray-400">Precio base</p>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <h4 class="detail-label">Colores</h4>
+      <div class="color-dots">
+        <div
+          *ngFor="let color of selectedProductoView.coloresDisponibles"
+          class="color-dot-large"
+          [style.background]="color"
+          [pTooltip]="getColorName(color)"
+        ></div>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <h4 class="detail-label">Tallas</h4>
+      <div class="flex gap-2 flex-wrap">
+        <p-chip
+          *ngFor="let talla of selectedProductoView.tallasDisponibles"
+          [label]="talla"
+          styleClass="size-chip-view"
+        />
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <h4 class="detail-label">Stock Disponible</h4>
+      <div class="flex items-center gap-2">
+        <p-tag
+          [value]="selectedProductoView.stock + ' unidades'"
+          [severity]="getSeverity(selectedProductoView.estado)"
+        />
+      </div>
+    </div>
+
+    <div *ngIf="selectedProductoView.descripcion" class="detail-section">
+      <h4 class="detail-label">Descripción</h4>
+      <p class="text-sm text-gray-300">{{ selectedProductoView.descripcion }}</p>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <button
+      pButton
+      label="Cerrar"
+      icon="pi pi-times"
+      class="p-button-text"
+      (click)="displayViewDialog = false"
+    ></button>
+    <button
+      pButton
+      label="Editar"
+      icon="pi pi-pencil"
+      (click)="displayViewDialog = false; editProducto(selectedProductoView!)"
+    ></button>
+  </ng-template>
+</p-dialog>
+
+<!-- Dialog Eliminar -->
+<p-dialog
+  [(visible)]="displayDeleteDialog"
+  header="Eliminar Producto"
+  [modal]="true"
+  [style]="{ width: '400px' }"
+  [draggable]="false"
+  [resizable]="false"
+>
+  <div class="delete-dialog-content">
+    <i class="pi pi-exclamation-triangle text-5xl text-red-500 mb-4"></i>
+    <h3 class="text-lg font-semibold mb-2">¿Eliminar producto?</h3>
+    <p class="text-sm text-gray-400 mb-4">
+      ¿Está seguro de eliminar <strong>{{ selectedProductoToDelete?.nombre }}</strong>?
+      Esta acción no se puede deshacer.
+    </p>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <button
+      pButton
+      label="Cancelar"
+      icon="pi pi-times"
+      class="p-button-text"
+      (click)="hideDeleteDialog()"
+    ></button>
+    <button
+      pButton
+      label="Sí, eliminar"
+      icon="pi pi-trash"
+      severity="danger"
+      (click)="deleteProducto()"
+    ></button>
+  </ng-template>
+</p-dialog>
+
+<!-- Toast Messages -->
+<p-toast />
+
+<!-- Confirm Dialog -->
+<p-confirmDialog />

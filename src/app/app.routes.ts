@@ -4,6 +4,8 @@ import { RegisterComponent } from './pages/register/register.component';
 import { ForgotPasswordComponent } from './pages/forgot-password/forgot-password.component';
 import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
 import { UserManagementComponent } from './pages/admin/user-management/user-management.component';
+import { ProductManagementComponent } from './pages/admin/product-management/product-management.component';
+import { OrderManagementComponent } from './pages/admin/order-management/order-management.component';
 import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
@@ -18,8 +20,8 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: 'users', pathMatch: 'full' },
       { path: 'users', component: UserManagementComponent },
-      { path: 'products', component: UserManagementComponent }, 
-      { path: 'orders', component: UserManagementComponent },
+      { path: 'products', component: ProductManagementComponent }, 
+      { path: 'orders', component: OrderManagementComponent },
     ],
   },
   { path: '**', redirectTo: '/login' },

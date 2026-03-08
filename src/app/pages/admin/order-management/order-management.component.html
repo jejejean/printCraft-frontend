@@ -1,0 +1,369 @@
+<div class="page-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">
+        Gestión de <span class="gradient-text">Pedidos</span>
+      </h1>
+    </div>
+    <div class="flex gap-2">
+      <p-button
+        label="Reportes"
+        icon="pi pi-chart-bar"
+        [raised]="true"
+        severity="contrast"
+      />
+      <p-button
+        label="Exportar"
+        icon="pi pi-download"
+        [raised]="true"
+        severity="contrast"
+      />
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="stats-grid">
+    <div class="stat-card stat-pending">
+      <div class="stat-value">{{ estadisticas.pendientes }}</div>
+      <div class="stat-label">⏳ Pendientes</div>
+    </div>
+    <div class="stat-card stat-printing">
+      <div class="stat-value">{{ estadisticas.enImpresion }}</div>
+      <div class="stat-label">🖨 En impresión</div>
+    </div>
+    <div class="stat-card stat-shipped">
+      <div class="stat-value">{{ estadisticas.enviados }}</div>
+      <div class="stat-label">🚚 Enviados</div>
+    </div>
+    <div class="stat-card stat-delivered">
+      <div class="stat-value">{{ estadisticas.entregados }}</div>
+      <div class="stat-label">✅ Entregados</div>
+    </div>
+    <div class="stat-card stat-revenue">
+      <div class="stat-value">S/. {{ estadisticas.ingresosMes | number:'1.0-0' }}</div>
+      <div class="stat-label">💰 Ingresos mes</div>
+    </div>
+  </div>
+
+  <!-- Filter Tabs -->
+  <div class="filter-tabs-wrapper">
+    <div class="filter-tabs">
+      <button
+        *ngFor="let item of menuItems"
+        class="filter-tab"
+        [class.active]="activeMenuItem === item"
+        (click)="onMenuItemClick(item)"
+      >
+        <i [class]="item.icon"></i>
+        <span>{{ item.label }}</span>
+        <span class="tab-count">{{ getContadorFiltro(item.label || 'Todos') }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="flex-1">
+      <p-iconfield>
+        <p-inputicon styleClass="pi pi-search" />
+        <input
+          pInputText
+          type="text"
+          [(ngModel)]="searchValue"
+          (input)="onSearch()"
+          placeholder="Buscar por # pedido, cliente o producto..."
+          class="w-full md:w-96"
+        />
+      </p-iconfield>
+    </div>
+    <div class="flex gap-2">
+      <p-button
+        label="Fecha"
+        icon="pi pi-calendar"
+        [raised]="true"
+        severity="contrast"
+      />
+      <p-button
+        label="Ciudad"
+        icon="pi pi-map-marker"
+        [raised]="true"
+        severity="contrast"
+      />
+    </div>
+  </div>
+
+  <!-- Orders List -->
+  <div class="orders-list">
+    <div
+      *ngFor="let pedido of pedidosFiltrados"
+      class="order-card"
+      (click)="viewPedido(pedido)"
+    >
+      <!-- Order ID -->
+      <div class="order-id-section">
+        <span class="order-label">Pedido</span>
+        <strong class="order-number">{{ pedido.numeroPedido }}</strong>
+      </div>
+
+      <!-- Order Info -->
+      <div class="order-info">
+        <!-- Cliente -->
+        <div class="order-user">
+          <p-avatar
+            [label]="pedido.cliente.iniciales"
+            size="large"
+            [style]="{ 'background-color': pedido.cliente.colorAvatar, 'color': 'var(--accent)' }"
+          />
+          <div>
+            <div class="user-name">{{ pedido.cliente.nombre }}</div>
+            <div class="user-meta">{{ pedido.cliente.email }} • {{ pedido.cliente.ciudad }}</div>
+          </div>
+        </div>
+
+        <!-- Producto -->
+        <div class="order-product">
+          <div class="product-thumb">
+            <span class="text-3xl">{{ pedido.producto.imagen || '📦' }}</span>
+          </div>
+          <div>
+            <div class="product-name">{{ pedido.producto.nombre }}</div>
+            <div class="product-variant">
+              <div
+                class="color-dot"
+                [style.background]="pedido.producto.colorHex"
+                [style.border]="pedido.producto.colorHex === '#ffffff' ? '1px solid #ccc' : 'none'"
+              ></div>
+              {{ pedido.producto.color }} • {{ pedido.producto.talla }} • x{{ pedido.producto.cantidad }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Price -->
+      <div class="order-price-section">
+        <div class="order-price">S/. {{ pedido.precioTotal | number:'1.2-2' }}</div>
+        <div class="order-date">{{ formatFecha(pedido.fechaPedido) }}</div>
+      </div>
+
+      <!-- Actions -->
+      <div class="order-actions">
+        <p-tag
+          [value]="getEstadoIcon(pedido.estado) + ' ' + pedido.estado"
+          [severity]="getSeverity(pedido.estado)"
+          styleClass="status-tag"
+        />
+        <p-button
+          label="Ver detalle"
+          icon="pi pi-arrow-right"
+          [text]="true"
+          size="small"
+          styleClass="w-full"
+          (click)="viewPedido(pedido); $event.stopPropagation()"
+        />
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="pedidosFiltrados.length === 0" class="empty-state">
+      <i class="pi pi-inbox text-6xl text-gray-400 mb-4"></i>
+      <p class="text-gray-400">No se encontraron pedidos.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Dialog -->
+<p-dialog
+  [(visible)]="displayDetailDialog"
+  [header]="'Pedido ' + selectedPedido?.numeroPedido"
+  [modal]="true"
+  [style]="{ width: '700px' }"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="order-detail-dialog"
+  (onHide)="hideDetailDialog()"
+>
+  <ng-container *ngIf="selectedPedido">
+    <!-- Estado Tag en el header -->
+    <div class="mb-4">
+      <p-tag
+        [value]="getEstadoIcon(selectedPedido.estado) + ' ' + selectedPedido.estado"
+        [severity]="getSeverity(selectedPedido.estado)"
+        styleClass="text-sm"
+      />
+    </div>
+
+    <!-- Cliente Info -->
+    <div class="detail-section">
+      <h3 class="detail-section-title">👤 Datos del Cliente</h3>
+      <div class="client-info-card">
+        <p-avatar
+          [label]="selectedPedido.cliente.iniciales"
+          size="xlarge"
+          [style]="{ 'background-color': selectedPedido.cliente.colorAvatar, 'color': 'var(--accent)' }"
+        />
+        <div>
+          <div class="client-name">{{ selectedPedido.cliente.nombre }}</div>
+          <div class="client-detail">{{ selectedPedido.cliente.email }} • {{ selectedPedido.cliente.telefono }}</div>
+          <div class="client-detail">{{ selectedPedido.cliente.ciudad }}, Perú<span *ngIf="selectedPedido.cliente.dni"> • DNI: {{ selectedPedido.cliente.dni }}</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Producto -->
+    <div class="detail-section">
+      <h3 class="detail-section-title">👕 Producto Pedido</h3>
+      <div class="product-detail-card">
+        <div class="product-preview">
+          <span class="text-6xl">{{ selectedPedido.producto.imagen || '📦' }}</span>
+        </div>
+        <div class="flex-1">
+          <h4 class="product-detail-name">{{ selectedPedido.producto.nombre }}</h4>
+          <div class="product-specs">
+            <div>
+              <label>Color</label>
+              <div class="flex items-center gap-2">
+                <div
+                  class="color-dot-large"
+                  [style.background]="selectedPedido.producto.colorHex"
+                  [style.border]="selectedPedido.producto.colorHex === '#ffffff' ? '2px solid #ccc' : 'none'"
+                ></div>
+                <span>{{ selectedPedido.producto.color }}</span>
+              </div>
+            </div>
+            <div>
+              <label>Talla</label>
+              <div class="value">{{ selectedPedido.producto.talla }}</div>
+            </div>
+            <div>
+              <label>Cantidad</label>
+              <div class="value">{{ selectedPedido.producto.cantidad }} {{ selectedPedido.producto.cantidad > 1 ? 'unidades' : 'unidad' }}</div>
+            </div>
+            <div>
+              <label>Zona impresión</label>
+              <div class="value">{{ selectedPedido.producto.zonaImpresion }}</div>
+            </div>
+          </div>
+          <div class="mt-3" *ngIf="selectedPedido.producto.disenoCliente">
+            <label class="text-xs text-gray-400 block mb-2">Diseño del cliente</label>
+            <div class="design-preview-small">
+              <i class="pi pi-image text-3xl text-gray-400"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Resumen Económico -->
+    <div class="detail-section">
+      <h3 class="detail-section-title">💰 Resumen Económico</h3>
+      <div class="economic-summary">
+        <div class="summary-row">
+          <span class="summary-label">Precio base prenda</span>
+          <span class="summary-value">S/. {{ selectedPedido.resumenEconomico.precioBase | number:'1.2-2' }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Personalización</span>
+          <span class="summary-value">S/. {{ selectedPedido.resumenEconomico.personalizacion | number:'1.2-2' }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Envío</span>
+          <span class="summary-value" [class.text-green-500]="selectedPedido.resumenEconomico.envio === 0">
+            {{ selectedPedido.resumenEconomico.envio === 0 ? 'Gratis' : 'S/. ' + selectedPedido.resumenEconomico.envio }}
+          </span>
+        </div>
+        <div class="summary-row summary-total">
+          <span class="summary-label">Total</span>
+          <span class="summary-value gradient-text font-bold">S/. {{ selectedPedido.resumenEconomico.total | number:'1.2-2' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="detail-section">
+      <h3 class="detail-section-title">📍 Seguimiento</h3>
+      <p-timeline [value]="selectedPedido.seguimiento" styleClass="custom-timeline">
+        <ng-template pTemplate="marker" let-event>
+          <span
+            class="timeline-marker"
+            [class.marker-done]="event.completado"
+            [class.marker-active]="event.activo"
+          >
+            <i class="pi pi-circle-fill" *ngIf="!event.completado && !event.activo"></i>
+            <i class="pi pi-check" *ngIf="event.completado"></i>
+            <i class="pi pi-circle" *ngIf="event.activo && !event.completado"></i>
+          </span>
+        </ng-template>
+        <ng-template pTemplate="content" let-event>
+          <div class="timeline-content">
+            <div
+              class="timeline-label"
+              [class.text-green-500]="event.completado"
+              [class.text-purple-500]="event.activo"
+              [class.text-gray-400]="!event.completado && !event.activo"
+            >
+              {{ event.descripcion }}
+            </div>
+            <div class="timeline-date">
+              {{ event.fecha ? formatFecha(event.fecha) : '—' }}
+            </div>
+          </div>
+        </ng-template>
+      </p-timeline>
+    </div>
+
+    <!-- Actualizar Estado -->
+    <div class="detail-section mb-0">
+      <h3 class="detail-section-title">🔄 Actualizar Estado</h3>
+      <div class="flex gap-3 items-center">
+        <p-select
+          [(ngModel)]="nuevoEstadoSeleccionado"
+          [options]="estadoOptions"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Seleccionar estado"
+          styleClass="flex-1"
+        >
+          <ng-template pTemplate="selectedItem" let-option>
+            <span *ngIf="option">{{ option.icon }} {{ option.label }}</span>
+          </ng-template>
+          <ng-template pTemplate="item" let-option>
+            <span>{{ option.icon }} {{ option.label }}</span>
+          </ng-template>
+        </p-select>
+        <p-button
+          label="Actualizar"
+          icon="pi pi-check"
+          (click)="actualizarEstado()"
+          [disabled]="nuevoEstadoSeleccionado === selectedPedido.estado"
+        />
+      </div>
+    </div>
+  </ng-container>
+
+  <ng-template pTemplate="footer">
+    <div class="flex gap-2 justify-end">
+      <p-button
+        label="Cerrar"
+        icon="pi pi-times"
+        [text]="true"
+        (click)="hideDetailDialog()"
+      />
+      <p-button
+        label="Imprimir orden"
+        icon="pi pi-print"
+        [outlined]="true"
+        severity="contrast"
+        (click)="imprimirOrden()"
+      />
+      <p-button
+        label="Notificar cliente"
+        icon="pi pi-envelope"
+        (click)="notificarCliente()"
+      />
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Toast Messages -->
+<p-toast />
