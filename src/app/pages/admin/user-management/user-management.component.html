@@ -1,4 +1,18 @@
 <div class="page-container">
+  <!-- Topbar with Breadcrumbs and Notifications -->
+  <header class="topbar">
+    <div class="page-breadcrumb">
+      Administración <span>/ Gestión de Usuarios</span>
+    </div>
+
+    <div class="topbar-right">
+      <button class="notif-btn" title="Notificaciones">
+        <i class="pi pi-bell"></i>
+        <span class="notif-dot"></span>
+      </button>
+    </div>
+  </header>
+
   <!-- Page Header -->
   <div class="page-header">
     <div>
@@ -6,35 +20,68 @@
         Gestión de <span class="gradient-text">Usuarios</span>
       </h1>
     </div>
-    <button
-      pButton
+    <p-button
       label="Nuevo Usuario"
       icon="pi pi-plus"
-      class="p-button-primary"
+      severity="contrast"
       (click)="openNew()"
-    ></button>
+    />
   </div>
 
   <!-- Toolbar -->
   <div class="toolbar">
-    <div>
+    <div class="toolbar-left">
+      <!-- Search -->
       <p-iconfield>
         <p-inputicon styleClass="pi pi-search" />
         <input
           pInputText
           type="text"
           [(ngModel)]="searchValue"
-          placeholder="Buscar por nombre, DNI o correo..."
-          class="flex w-96"
+          (input)="dt.filterGlobal($any($event.target).value, 'contains')"
+          placeholder="Buscar por nombre, email, DNI, teléfono o ciudad..."
         />
       </p-iconfield>
+
+      <!-- Filter Tabs -->
+      <div class="filter-tabs">
+        <button
+          class="filter-tab"
+          [class.active]="filtroRol === 'todos'"
+          (click)="filtroRol = 'todos'; onFiltroRolChange()"
+        >
+          <i class="pi pi-users"></i>
+          Todos
+          <span class="tab-count">{{ usuariosOriginales.length }}</span>
+        </button>
+        <button
+          class="filter-tab"
+          [class.active]="filtroRol === 'cliente'"
+          (click)="filtroRol = 'cliente'; onFiltroRolChange()"
+        >
+          <i class="pi pi-user"></i>
+          Clientes
+          <span class="tab-count">{{ countClientes() }}</span>
+        </button>
+        <button
+          class="filter-tab"
+          [class.active]="filtroRol === 'admin'"
+          (click)="filtroRol = 'admin'; onFiltroRolChange()"
+        >
+          <i class="pi pi-shield"></i>
+          Admins
+          <span class="tab-count">{{ countAdmins() }}</span>
+        </button>
+      </div>
     </div>
-    <p-button
-      label="Exportar"
-      icon="pi pi-download"
-      [raised]="true"
-      severity="contrast"
-    />
+
+    <!-- Export Button -->
+    <div class="toolbar-right">
+      <button class="btn-outline">
+        <i class="pi pi-download"></i>
+        Exportar
+      </button>
+    </div>
   </div>
 
   <!-- Table Card -->
@@ -45,8 +92,15 @@
       [(selection)]="selectedUsuarios"
       [rows]="10"
       [paginator]="true"
-      [globalFilterFields]="['nombres', 'email', 'dni', 'telefono', 'ciudad']"
-      dataKey="id"
+      [globalFilterFields]="[
+        'nombres',
+        'email',
+        'correo',
+        'dni',
+        'telefono',
+        'ciudad',
+      ]"
+      dataKey="uid"
       currentPageReportTemplate="Mostrando del {first} al {last} de {totalRecords} registros"
       [showCurrentPageReport]="true"
       styleClass="p-datatable-sm "
@@ -54,8 +108,8 @@
       <ng-template pTemplate="header">
         <tr>
           <th class="pl-6">Usuario</th>
+          <th>Email</th>
           <th>DNI</th>
-          <th>Email </th>
           <th>Teléfono</th>
           <th>Ciudad</th>
           <th>Estado</th>
@@ -90,28 +144,28 @@
             ></p-tag>
           </td>
           <td class="text-center">
-            <div class="flex gap-2 justify-center">
-              <p-button
-                icon="pi pi-eye"
-                severity="contrast"
-                [rounded]="true"
-                [text]="true"
+            <div class="actions-cell">
+              <button
+                class="action-btn view"
                 (click)="viewUsuario(usuario)"
-              />
-              <p-button
-                icon="pi pi-pencil"
-                severity="contrast"
-                [rounded]="true"
-                [text]="true"
+                title="Ver detalles"
+              >
+                <i class="pi pi-eye"></i>
+              </button>
+              <button
+                class="action-btn edit"
                 (click)="editUsuario(usuario)"
-              />
-              <p-button
-                icon="pi pi-trash"
-                severity="danger"
-                [rounded]="true"
-                [text]="true"
+                title="Editar"
+              >
+                <i class="pi pi-pencil"></i>
+              </button>
+              <button
+                class="action-btn delete"
                 (click)="deleteUsuario(usuario)"
-              />
+                title="Eliminar"
+              >
+                <i class="pi pi-trash"></i>
+              </button>
             </div>
           </td>
         </tr>
@@ -139,8 +193,8 @@
   [style]="{ width: '520px' }"
   [dismissableMask]="true"
   [draggable]="false"
-	[resizable]="false"
-	[closable]="true"
+  [resizable]="false"
+  [closable]="true"
   styleClass="custom-dialog"
 >
   <div class="grid grid-cols-2 gap-4">
@@ -198,6 +252,29 @@
       />
     </div>
 
+    <div class="col-span-2">
+      <label for="password">{{
+        isEditMode
+          ? "Nueva Contraseña (dejar vacío para no cambiar)"
+          : "Contraseña"
+      }}</label>
+      <input
+        pInputText
+        id="password"
+        [(ngModel)]="usuario.password"
+        type="password"
+        [placeholder]="
+          isEditMode
+            ? 'Dejar vacío para mantener la actual'
+            : 'Ingrese contraseña'
+        "
+        class="w-full"
+      />
+      <small class="text-gray-500"
+        >Mínimo 8 caracteres, incluir mayúsculas, minúsculas y números</small
+      >
+    </div>
+
     <div *ngIf="false">
       <label for="estado">Estado</label>
       <p-select
@@ -223,7 +300,7 @@
     <p-button
       label="Guardar Usuario"
       icon="pi pi-check"
-      severity="contrast"
+      [severity]="'contrast'"
       (click)="saveUsuario()"
     />
   </ng-template>

@@ -1,0 +1,760 @@
+/* ════════════════════════════════════════
+   PRINTCRAFT - PRIMENG GLOBAL OVERRIDES
+   Estilos reutilizables para componentes PrimeNG
+   Compatible con tema claro y oscuro
+   ════════════════════════════════════════ */
+
+/* ═══════════════════════════════════════
+   TABLES (p-table / p-datatable)
+   ═══════════════════════════════════════ */
+
+/* ── Table Header ── */
+.p-datatable .p-datatable-thead > tr > th {
+  background: transparent;
+  color: var(--ink-3);
+  border-bottom: 1px solid var(--border);
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 1.25rem 1rem;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.2s ease;
+}
+
+.p-datatable .p-datatable-thead > tr > th:hover {
+  color: var(--violet);
+}
+
+/* ── Table Body ── */
+.p-datatable .p-datatable-tbody > tr {
+  background: transparent;
+  transition: all 0.2s ease;
+  border-bottom: 1px solid var(--border);
+}
+
+.p-datatable .p-datatable-tbody > tr:hover {
+  background: var(--surface-2);
+}
+
+.p-datatable .p-datatable-tbody > tr > td {
+  padding: 1rem;
+  border: none;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* ── Paginator ── */
+.p-paginator {
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--border);
+  color: var(--ink-2);
+  font-family: 'DM Sans', sans-serif;
+}
+
+.p-paginator .p-paginator-pages .p-paginator-page {
+  min-width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  color: var(--ink-3);
+  transition: all 0.2s ease;
+  font-weight: 500;
+}
+
+.p-paginator .p-paginator-pages .p-paginator-page:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.p-paginator .p-paginator-pages .p-paginator-page.p-highlight {
+  background: var(--violet);
+  color: white;
+  box-shadow: 0 4px 12px rgba(124, 92, 252, 0.3);
+}
+
+.p-paginator .p-paginator-first,
+.p-paginator .p-paginator-prev,
+.p-paginator .p-paginator-next,
+.p-paginator .p-paginator-last {
+  min-width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  color: var(--ink-3);
+  transition: all 0.2s ease;
+}
+
+.p-paginator .p-paginator-first:hover,
+.p-paginator .p-paginator-prev:hover,
+.p-paginator .p-paginator-next:hover,
+.p-paginator .p-paginator-last:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+/* ── Avatar in Tables ── */
+.p-avatar {
+  background: var(--violet-light);
+  color: var(--violet);
+  font-weight: 700;
+  font-size: 13px;
+  border: 2px solid var(--surface-2);
+}
+
+/* ═══════════════════════════════════════
+   BUTTONS (p-button)
+   ═══════════════════════════════════════ */
+
+/* ── Base Button Styles ── */
+.p-button {
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 0 1.5rem;
+  height: 40px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Primary Buttons (default) ── */
+.p-button:not(.p-button-outlined):not(.p-button-text) {
+  background: var(--violet);
+  border-color: var(--violet);
+  box-shadow: 0 4px 12px rgba(124, 92, 252, 0.25);
+}
+
+.p-button:not(.p-button-outlined):not(.p-button-text):hover {
+  background: var(--violet-dark);
+  border-color: var(--violet-dark);
+  box-shadow: 0 6px 20px rgba(124, 92, 252, 0.4);
+  transform: translateY(-2px);
+}
+
+/* ── Outlined Buttons ── */
+.p-button.p-button-outlined {
+  background: transparent;
+  box-shadow: none;
+}
+
+.p-button.p-button-outlined.p-button-secondary {
+  border-color: var(--border-2);
+  color: var(--ink-2);
+}
+
+.p-button.p-button-outlined.p-button-secondary:hover {
+  background: var(--surface-2);
+  border-color: var(--ink-3);
+  color: var(--ink);
+}
+
+.p-button.p-button-outlined.p-button-info {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+.p-button.p-button-outlined.p-button-info:hover {
+  background: var(--teal-light);
+}
+
+.p-button.p-button-outlined.p-button-contrast {
+  border-color: var(--ink-4);
+  color: var(--ink-2);
+}
+
+.p-button.p-button-outlined.p-button-contrast:hover {
+  background: var(--surface-2);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+/* ── Solid Fill Buttons (Severity Colors) ── */
+.p-button.p-button-secondary:not(.p-button-outlined) {
+  background: var(--surface-3);
+  border-color: var(--surface-3);
+  color: var(--ink);
+}
+
+.p-button.p-button-info:not(.p-button-outlined) {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: white;
+  box-shadow: 0 4px 12px rgba(39, 210, 200, 0.3);
+}
+
+.p-button.p-button-info:not(.p-button-outlined):hover {
+  background: var(--teal-dark);
+  box-shadow: 0 6px 20px rgba(39, 210, 200, 0.4);
+}
+
+.p-button.p-button-contrast:not(.p-button-outlined) {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface-0);
+}
+
+.p-button.p-button-contrast:not(.p-button-outlined):hover {
+  background: var(--ink-2);
+  border-color: var(--ink-2);
+}
+
+/* ── Text Buttons ── */
+.p-button.p-button-text {
+  background: transparent;
+  border-color: transparent;
+}
+
+.p-button.p-button-text:hover {
+  background: var(--surface-2);
+}
+
+/* ── Rounded Buttons ── */
+.p-button.p-button-rounded {
+  border-radius: 50%;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+}
+
+/* ── Danger Buttons ── */
+.p-button.p-button-danger {
+  color: var(--coral);
+}
+
+.p-button.p-button-danger:hover {
+  background: var(--coral-light);
+  color: var(--coral);
+}
+
+/* ── Raised Buttons ── */
+.p-button.p-button-raised {
+  box-shadow: var(--shadow-md);
+}
+
+.p-button.p-button-raised:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+
+/* ═══════════════════════════════════════
+   CUSTOM BUTTONS (Non-PrimeNG)
+   ═══════════════════════════════════════ */
+
+/* ── Primary Button (Custom) ── */
+.btn-primary {
+  background: var(--violet);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 0 1.5rem;
+  height: 40px;
+  font-weight: 600;
+  font-size: 14px;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(124, 92, 252, 0.25);
+}
+
+.btn-primary:hover {
+  background: var(--violet-dark);
+  box-shadow: 0 6px 20px rgba(124, 92, 252, 0.4);
+  transform: translateY(-2px);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-primary i {
+  font-size: 14px;
+}
+
+/* ── Outline Button (Custom) ── */
+.btn-outline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 1.5rem;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-outline:hover {
+  border-color: var(--violet);
+  color: var(--violet);
+  background: var(--violet-light);
+}
+
+.btn-outline i {
+  font-size: 16px;
+}
+
+/* ═══════════════════════════════════════
+   FILTER TABS (Custom)
+   ═══════════════════════════════════════ */
+
+.filter-tabs {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.25rem;
+  background: var(--surface-2);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  align-items: center;
+}
+
+.filter-tab {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 1rem;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.filter-tab:hover {
+  color: var(--ink);
+  background: var(--surface-3);
+}
+
+.filter-tab.active {
+  background: var(--violet);
+  color: white;
+  box-shadow: 0 2px 8px rgba(124, 92, 252, 0.3);
+}
+
+.filter-tab svg,
+.filter-tab i {
+  width: 16px;
+  height: 16px;
+}
+
+.filter-tab .tab-count {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  padding: 0.125rem 0.5rem;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 24px;
+  text-align: center;
+}
+
+.filter-tab:not(.active) .tab-count {
+  background: var(--surface-3);
+  color: var(--ink-3);
+}
+
+/* ═══════════════════════════════════════
+   INPUTS (p-inputtext)
+   ═══════════════════════════════════════ */
+
+.p-inputtext {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 0 1rem;
+  height: 40px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.p-inputtext:hover {
+  border-color: var(--border-2);
+}
+
+.p-inputtext:focus {
+  border-color: var(--violet);
+  box-shadow: 0 0 0 3px var(--violet-light);
+  background: var(--surface-1);
+}
+
+.p-inputtext::placeholder {
+  color: var(--ink-4);
+}
+
+/* ── Icon Field (Search Box PrimeNG 18) ── */
+.p-iconfield {
+  width: 380px;
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.p-iconfield .p-inputicon {
+  color: var(--ink-4);
+  position: absolute;
+  left: 1rem;
+  z-index: 1;
+  transition: color 0.2s ease;
+}
+
+.p-iconfield:focus-within .p-inputicon {
+  color: var(--violet);
+}
+
+.p-iconfield .p-inputtext {
+  padding-left: 2.75rem;
+  width: 100%;
+  height: 40px;
+}
+
+/* ═══════════════════════════════════════
+   ACTION ICONS (Custom Buttons)
+   ═══════════════════════════════════════ */
+
+.actions-cell {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.action-btn {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.action-btn.view:hover {
+  color: var(--violet);
+  border-color: var(--violet);
+  background: var(--violet-light);
+}
+
+.action-btn.edit:hover {
+  color: var(--amber);
+  border-color: var(--amber);
+  background: var(--amber-light);
+}
+
+.action-btn.delete:hover {
+  color: var(--coral);
+  border-color: var(--coral);
+  background: var(--coral-light);
+}
+
+.action-btn svg,
+.action-btn i {
+  width: 16px;
+  height: 16px;
+}
+
+/* ═══════════════════════════════════════
+   BADGES / TAGS (p-tag)
+   ═══════════════════════════════════════ */
+
+.p-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 0.35rem 0.75rem;
+  font-family: 'DM Sans', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.p-tag.p-tag-success {
+  background: var(--teal-light);
+  color: var(--teal);
+}
+
+.p-tag.p-tag-danger {
+  background: var(--coral-light);
+  color: var(--coral);
+}
+
+.p-tag.p-tag-warning {
+  background: var(--amber-light);
+  color: var(--amber);
+}
+
+.p-tag.p-tag-info {
+  background: var(--violet-light);
+  color: var(--violet);
+}
+
+/* ═══════════════════════════════════════
+   SELECT / DROPDOWN (p-select)
+   ═══════════════════════════════════════ */
+
+.p-select {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.2s ease;
+}
+
+.p-select:hover {
+  border-color: var(--border-2);
+}
+
+.p-select:focus,
+.p-select.p-focus {
+  border-color: var(--violet);
+  box-shadow: 0 0 0 3px var(--violet-light);
+}
+
+.p-select .p-select-label {
+  color: var(--ink);
+  padding: 0.75rem 1rem;
+}
+
+.p-select .p-select-label.p-placeholder {
+  color: var(--ink-4);
+}
+
+.p-select-overlay {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  margin-top: 0.5rem;
+}
+
+.p-select-overlay .p-select-option {
+  color: var(--ink-2);
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  margin: 0.25rem;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.p-select-overlay .p-select-option:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.p-select-overlay .p-select-option.p-focus {
+  background: var(--violet-light);
+  color: var(--violet);
+}
+
+.p-select-overlay .p-select-option.p-select-option-selected {
+  background: var(--violet);
+  color: white;
+}
+
+/* ═══════════════════════════════════════
+   DIALOG (p-dialog)
+   ═══════════════════════════════════════ */
+
+.p-dialog {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+  font-family: 'DM Sans', sans-serif;
+}
+
+.p-dialog .p-dialog-header {
+  background: transparent;
+  border-bottom: 1px solid var(--border);
+  padding: 1.75rem 2rem;
+  color: var(--ink);
+}
+
+.p-dialog .p-dialog-title {
+  font-family: 'Syne', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: var(--ink);
+}
+
+.p-dialog .p-dialog-header-icons .p-dialog-header-icon {
+  color: var(--ink-3);
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.p-dialog .p-dialog-header-icons .p-dialog-header-icon:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.p-dialog .p-dialog-content {
+  background: transparent;
+  padding: 2rem;
+  color: var(--ink-2);
+}
+
+.p-dialog .p-dialog-content label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--ink-2);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.p-dialog .p-dialog-footer {
+  background: transparent;
+  border-top: 1px solid var(--border);
+  padding: 1.5rem 2rem;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+/* ═══════════════════════════════════════
+   CONFIRM DIALOG (p-confirmdialog)
+   ═══════════════════════════════════════ */
+
+.p-confirmdialog {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+}
+
+.p-confirmdialog .p-dialog-content {
+  padding: 2rem;
+}
+
+.p-confirmdialog .p-confirmdialog-icon {
+  color: var(--amber);
+  font-size: 3rem;
+}
+
+.p-confirmdialog .p-confirmdialog-message {
+  color: var(--ink-2);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  margin-left: 1.5rem;
+}
+
+/* ═══════════════════════════════════════
+   TOAST (p-toast)
+   ═══════════════════════════════════════ */
+
+.p-toast {
+  opacity: 1;
+}
+
+.p-toast .p-toast-message {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(10px);
+  font-family: 'DM Sans', sans-serif;
+}
+
+.p-toast .p-toast-message .p-toast-message-content {
+  padding: 1.25rem;
+}
+
+.p-toast .p-toast-message.p-toast-message-success {
+  border-left: 4px solid var(--teal);
+}
+
+.p-toast .p-toast-message.p-toast-message-success .p-toast-message-icon {
+  color: var(--teal);
+}
+
+.p-toast .p-toast-message.p-toast-message-error {
+  border-left: 4px solid var(--coral);
+}
+
+.p-toast .p-toast-message.p-toast-message-error .p-toast-message-icon {
+  color: var(--coral);
+}
+
+.p-toast .p-toast-message.p-toast-message-warn {
+  border-left: 4px solid var(--amber);
+}
+
+.p-toast .p-toast-message.p-toast-message-warn .p-toast-message-icon {
+  color: var(--amber);
+}
+
+.p-toast .p-toast-message.p-toast-message-info {
+  border-left: 4px solid var(--violet);
+}
+
+.p-toast .p-toast-message.p-toast-message-info .p-toast-message-icon {
+  color: var(--violet);
+}
+
+.p-toast .p-toast-message .p-toast-summary {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.p-toast .p-toast-message .p-toast-detail {
+  color: var(--ink-3);
+}
+
+/* ═══════════════════════════════════════
+   UTILITY CLASSES
+   ═══════════════════════════════════════ */
+
+/* ── Empty State ── */
+.empty-state {
+  padding: 4rem 1rem;
+  text-align: center;
+}
+
+.empty-state i {
+  color: var(--ink-4);
+  opacity: 0.5;
+  margin-bottom: 1rem;
+}
+
+.empty-state p {
+  margin-top: 1rem;
+  color: var(--ink-3);
+  font-size: 15px;
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* ── Table Card Wrapper ── */
+.table-card {
+  background: var(--surface-1);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+
+.table-card:hover {
+  box-shadow: var(--shadow-lg);
+  border-color: var(--border-2);
+}

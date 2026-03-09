@@ -26,22 +26,39 @@ import { AuthService } from '../../services/auth.service';
   styleUrl: './login.component.css'
 })
 export class LoginComponent {
-  username: string = '';
+  correo: string = '';
   password: string = '';
   errorMessage: string = '';
+  loading: boolean = false;
 
   constructor(
     private authService: AuthService,
     private router: Router
   ) {}
 
-  onLogin() {
+  async onLogin() {
     this.errorMessage = '';
+    this.loading = true;
     
-    if (this.authService.login(this.username, this.password)) {
-      this.router.navigate(['/admin/users']);
-    } else {
-      this.errorMessage = 'Usuario o contraseña incorrectos. Use admin/admin';
+    try {
+      const result = await this.authService.login(this.correo, this.password);
+      
+      if (result.success) {
+        const user = this.authService.currentUserValue;
+        // Redirigir según el rol
+        if (user?.rol === 'admin') {
+          this.router.navigate(['/admin/users']);
+        } else {
+          this.router.navigate(['/']); // O la ruta que uses para clientes
+        }
+      } else {
+        this.errorMessage = result.message || 'Error al iniciar sesión';
+      }
+    } catch (error) {
+      this.errorMessage = 'Error al iniciar sesión. Intente nuevamente';
+      console.error('Error en login:', error);
+    } finally {
+      this.loading = false;
     }
   }
 

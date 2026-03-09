@@ -13,9 +13,17 @@ import { ToastModule } from 'primeng/toast';
 import { TooltipModule } from 'primeng/tooltip';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { Usuario } from '../../../models/usuario.model';
+import { UsuarioService } from '../../../services/usuario.service';
+import { Select } from "primeng/select";
 import { IconField } from "primeng/iconfield";
 import { InputIcon } from "primeng/inputicon";
-import { Select } from "primeng/select";
+
+// Interfaz extendida para UI
+interface UsuarioUI extends Usuario {
+  iniciales?: string;
+  colorAvatar?: string;
+  email?: string; // Para compatibilidad con la vista
+}
 
 @Component({
   selector: 'app-user-management',
@@ -33,25 +41,28 @@ import { Select } from "primeng/select";
     ConfirmDialogModule,
     ToastModule,
     TooltipModule,
+    Select,
     IconField,
-    InputIcon,
-    Select
+    InputIcon
 ],
   providers: [ConfirmationService, MessageService],
   templateUrl: './user-management.component.html',
   styleUrl: './user-management.component.css'
 })
 export class UserManagementComponent implements OnInit {
-  usuarios: Usuario[] = [];
-  selectedUsuarios: Usuario[] = [];
+  usuarios: UsuarioUI[] = [];
+  usuariosOriginales: UsuarioUI[] = [];
+  selectedUsuarios: UsuarioUI[] = [];
   displayDialog: boolean = false;
   displayViewDialog: boolean = false;
   isEditMode: boolean = false;
   
-  usuario!: Usuario; // Usar ! para indicar que se inicializará en ngOnInit
-  selectedUsuario: Usuario | null = null;
+  usuario!: UsuarioUI;
+  selectedUsuario: UsuarioUI | null = null;
   
   searchValue: string = '';
+  loading: boolean = false;
+  filtroRol: string = 'todos';
   
   ciudades = [
     { label: 'Lima', value: 'Lima' },
@@ -64,13 +75,13 @@ export class UserManagementComponent implements OnInit {
   ];
 
   estados = [
-    { label: 'Activo', value: 'Activo' },
-    { label: 'Inactivo', value: 'Inactivo' }
+    { label: 'Activo', value: 'activo' },
+    { label: 'Inactivo', value: 'inactivo' }
   ];
 
   roles = [
-    { label: 'Cliente', value: 'Cliente' },
-    { label: 'Administrador', value: 'Administrador' }
+    { label: 'Cliente', value: 'cliente' },
+    { label: 'Administrador', value: 'admin' }
   ];
 
   avatarColors = [
@@ -83,92 +94,71 @@ export class UserManagementComponent implements OnInit {
 
   constructor(
     private confirmationService: ConfirmationService,
-    private messageService: MessageService
+    private messageService: MessageService,
+    private usuarioService: UsuarioService
   ) {}
 
   ngOnInit() {
-    this.usuario = this.getEmptyUsuario(); // Inicializar aquí después de que avatarColors esté disponible
+    this.usuario = this.getEmptyUsuario();
     this.loadUsuarios();
   }
 
   loadUsuarios() {
-    // Datos de ejemplo
-    this.usuarios = [
-      {
-        id: 1,
-        nombres: 'Carlos Mendoza',
-        email: 'carlos@email.com',
-        dni: '12345678',
-        telefono: '+51 987 654 321',
-        ciudad: 'Lima',
-        estado: 'Activo',
-        rol: 'Cliente',
-        iniciales: 'CM',
-        colorAvatar: this.avatarColors[0]
+    this.loading = true;
+    this.usuarioService.getUsuarios().subscribe({
+      next: (usuarios) => {
+        this.usuariosOriginales = usuarios.map(usuario => ({
+          ...usuario,
+          iniciales: this.getIniciales(usuario.nombres),
+          colorAvatar: this.avatarColors[Math.floor(Math.random() * this.avatarColors.length)],
+          email: usuario.correo // Mapear correo a email para la vista
+        }));
+        this.aplicarFiltroRol();
+        this.loading = false;
       },
-      {
-        id: 2,
-        nombres: 'Lucía Ríos',
-        email: 'lucia@email.com',
-        dni: '87654321',
-        telefono: '+51 912 345 678',
-        ciudad: 'Arequipa',
-        estado: 'Activo',
-        rol: 'Cliente',
-        iniciales: 'LR',
-        colorAvatar: this.avatarColors[1]
-      },
-      {
-        id: 3,
-        nombres: 'Jorge Paredes',
-        email: 'jorge@email.com',
-        dni: '45678912',
-        telefono: '+51 965 234 789',
-        ciudad: 'Cusco',
-        estado: 'Inactivo',
-        rol: 'Cliente',
-        iniciales: 'JP',
-        colorAvatar: this.avatarColors[2]
-      },
-      {
-        id: 4,
-        nombres: 'María Valdivia',
-        email: 'maria@email.com',
-        dni: '32165498',
-        telefono: '+51 934 567 890',
-        ciudad: 'Trujillo',
-        estado: 'Activo',
-        rol: 'Cliente',
-        iniciales: 'MV',
-        colorAvatar: this.avatarColors[3]
-      },
-      {
-        id: 5,
-        nombres: 'Andrés Quispe',
-        email: 'andres@email.com',
-        dni: '65498732',
-        telefono: '+51 978 123 456',
-        ciudad: 'Piura',
-        estado: 'Activo',
-        rol: 'Administrador',
-        iniciales: 'AQ',
-        colorAvatar: this.avatarColors[4]
+      error: (error) => {
+        console.error('Error al cargar usuarios:', error);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudieron cargar los usuarios',
+          life: 3000
+        });
+        this.loading = false;
       }
-    ];
+    });
   }
 
-  getEmptyUsuario(): Usuario {
+  aplicarFiltroRol() {
+    if (this.filtroRol === 'todos') {
+      this.usuarios = [...this.usuariosOriginales];
+    } else {
+      this.usuarios = this.usuariosOriginales.filter(
+        usuario => usuario.rol === this.filtroRol
+      );
+    }
+  }
+
+  onFiltroRolChange() {
+    this.aplicarFiltroRol();
+  }
+
+  getEmptyUsuario(): UsuarioUI {
     return {
-      id: 0,
+      uid: '',
       nombres: '',
+      correo: '',
       email: '',
       dni: '',
       telefono: '',
       ciudad: '',
-      estado: 'Activo',
-      rol: 'Cliente',
+      estado: 'activo',
+      rol: 'cliente',
+      password: '',
       iniciales: '',
-      colorAvatar: this.avatarColors[0]
+      colorAvatar: this.avatarColors[0],
+      createdAt: new Date(),
+      updatedAt: new Date()
     };
   }
 
@@ -178,18 +168,18 @@ export class UserManagementComponent implements OnInit {
     this.displayDialog = true;
   }
 
-  editUsuario(usuario: Usuario) {
-    this.usuario = { ...usuario };
+  editUsuario(usuario: UsuarioUI) {
+    this.usuario = { ...usuario, password: '' }; // No mostrar password por seguridad
     this.isEditMode = true;
     this.displayDialog = true;
   }
 
-  viewUsuario(usuario: Usuario) {
+  viewUsuario(usuario: UsuarioUI) {
     this.selectedUsuario = usuario;
     this.displayViewDialog = true;
   }
 
-  deleteUsuario(usuario: Usuario) {
+  deleteUsuario(usuario: UsuarioUI) {
     this.confirmationService.confirm({
       message: `¿Estás seguro de que deseas eliminar a <strong>${usuario.nombres}</strong>? Esta acción no se puede deshacer.`,
       header: 'Eliminar Usuario',
@@ -198,43 +188,95 @@ export class UserManagementComponent implements OnInit {
       rejectLabel: 'Cancelar',
       acceptButtonStyleClass: 'p-button-danger',
       accept: () => {
-        this.usuarios = this.usuarios.filter(u => u.id !== usuario.id);
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Eliminado',
-          detail: 'Usuario eliminado correctamente',
-          life: 3000
+        this.usuarioService.deleteUsuario(usuario.uid).then(() => {
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Eliminado',
+            detail: 'Usuario eliminado correctamente',
+            life: 3000
+          });
+        }).catch(error => {
+          console.error('Error al eliminar usuario:', error);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'No se pudo eliminar el usuario',
+            life: 3000
+          });
         });
       }
     });
   }
 
   saveUsuario() {
+    // Sincronizar email con correo
+    this.usuario.correo = this.usuario.email || this.usuario.correo;
+
+    // Validar que existe password al crear nuevo usuario
+    if (!this.isEditMode && !this.usuario.password) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Advertencia',
+        detail: 'La contraseña es requerida para crear un usuario',
+        life: 3000
+      });
+      return;
+    }
+
     if (this.isEditMode) {
-      const index = this.usuarios.findIndex(u => u.id === this.usuario.id);
-      if (index !== -1) {
-        this.usuarios[index] = { ...this.usuario };
+      // En modo edición, solo incluir password si se ingresó uno nuevo
+      const updateData: any = { ...this.usuario };
+      if (!this.usuario.password) {
+        delete updateData.password;
+      }
+
+      this.usuarioService.updateUsuario(this.usuario.uid, updateData).then(() => {
         this.messageService.add({
           severity: 'success',
           summary: 'Actualizado',
           detail: 'Usuario actualizado correctamente',
           life: 3000
         });
-      }
+        this.displayDialog = false;
+        this.usuario = this.getEmptyUsuario();
+      }).catch(error => {
+        console.error('Error al actualizar usuario:', error);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudo actualizar el usuario',
+          life: 3000
+        });
+      });
     } else {
-      this.usuario.id = this.usuarios.length + 1;
-      this.usuario.iniciales = this.getIniciales(this.usuario.nombres);
-      this.usuario.colorAvatar = this.avatarColors[Math.floor(Math.random() * this.avatarColors.length)];
-      this.usuarios.push({ ...this.usuario });
-      this.messageService.add({
-        severity: 'success',
-        summary: 'Creado',
-        detail: 'Usuario creado correctamente',
-        life: 3000
+      const { uid, createdAt, updatedAt, iniciales, colorAvatar, email, ...nuevoUsuario } = this.usuario;
+      this.usuarioService.addUsuario(nuevoUsuario).then(() => {
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Creado',
+          detail: 'Usuario creado correctamente',
+          life: 3000
+        });
+        this.displayDialog = false;
+        this.usuario = this.getEmptyUsuario();
+      }).catch(error => {
+        console.error('Error al crear usuario:', error);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudo crear el usuario',
+          life: 3000
+        });
       });
     }
-    this.displayDialog = false;
-    this.usuario = this.getEmptyUsuario();
+  }
+
+  countClientes(): number {
+    return this.usuariosOriginales.filter(u => u.rol === 'cliente').length;
+  }
+
+  countAdmins(): number {
+    return this.usuariosOriginales.filter(u => u.rol === 'admin').length;
   }
 
   getIniciales(nombre: string): string {
@@ -246,11 +288,7 @@ export class UserManagementComponent implements OnInit {
   }
 
   getSeverity(estado: string): 'success' | 'danger' {
-    return estado === 'Activo' ? 'success' : 'danger';
+    return estado?.toLowerCase() === 'activo' ? 'success' : 'danger';
   }
 
-  clear(table: any) {
-    table.clear();
-    this.searchValue = '';
-  }
 }

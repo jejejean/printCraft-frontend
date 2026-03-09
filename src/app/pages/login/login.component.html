@@ -34,16 +34,16 @@
         
         <!-- Username Input -->
         <div class="flex flex-col gap-2">
-          <label for="username" class="text-sm text-gray-700 font-medium sr-only">Usuario</label>
+          <label for="correo" class="text-sm text-gray-700 font-medium sr-only">Correo electrónico</label>
           <span class="p-input-icon-left w-full">
-            <i class="pi pi-user text-gray-400"></i>
+            <i class="pi pi-envelope text-gray-400"></i>
             <input 
               pInputText 
-              id="username" 
-              [(ngModel)]="username"
-              name="username"
-              type="text" 
-              placeholder="Usuario (admin)"
+              id="correo" 
+              [(ngModel)]="correo"
+              name="correo"
+              type="email" 
+              placeholder="Correo electrónico"
               class="w-full"
               required
             />
@@ -61,7 +61,7 @@
               [(ngModel)]="password"
               name="password"
               type="password" 
-              placeholder="Contraseña (admin)"
+              placeholder="Contraseña"
               class="w-full"
               required
             />
@@ -81,7 +81,9 @@
         <!-- Login Button -->
         <p-button 
           type="submit"
-          label="Iniciar sesión" 
+          [label]="loading ? 'Iniciando sesión...' : 'Iniciar sesión'" 
+          [loading]="loading"
+          [disabled]="loading"
           [style]="{'width': '100%'}"
           styleClass="w-full"
         ></p-button>
