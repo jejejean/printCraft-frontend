@@ -45,11 +45,16 @@ export class LoginComponent {
       
       if (result.success) {
         const user = this.authService.currentUserValue;
-        // Redirigir según el rol
+        // Redirigir según el rol del usuario
         if (user?.rol === 'admin') {
+          // Admin: redirigir a panel de administración
           this.router.navigate(['/admin/users']);
+        } else if (user?.rol === 'cliente') {
+          // Cliente: redirigir a diseñador personalizado
+          this.router.navigate(['/custom-design']);
         } else {
-          this.router.navigate(['/']); // O la ruta que uses para clientes
+          // Fallback por defecto
+          this.router.navigate(['/']);
         }
       } else {
         this.errorMessage = result.message || 'Error al iniciar sesión';

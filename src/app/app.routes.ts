@@ -6,6 +6,7 @@ import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.compon
 import { UserManagementComponent } from './pages/admin/user-management/user-management.component';
 import { ProductManagementComponent } from './pages/admin/product-management/product-management.component';
 import { OrderManagementComponent } from './pages/admin/order-management/order-management.component';
+import { CustomDesignComponent } from './pages/custom-design/custom-design.component';
 import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
@@ -13,6 +14,7 @@ export const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
   { path: 'forgot-password', component: ForgotPasswordComponent },
+  { path: 'custom-design', component: CustomDesignComponent },
   {
     path: 'admin',
     component: AdminLayoutComponent,

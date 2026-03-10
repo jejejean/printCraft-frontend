@@ -1,0 +1,398 @@
+<!-- Toast for notifications -->
+<p-toast />
+
+<!-- ════════════════════════════════════════
+     HEADER WITH STEPPER
+     ════════════════════════════════════════ -->
+<div class="header">
+  <div class="logo" (click)="goToHome()">
+    <div class="logo-icon">🎨</div>
+    <div class="logo-text">Print<span>Craft</span></div>
+  </div>
+  
+  <div class="steps">
+    <div class="step" [class.done]="currentStep > 1" [class.active]="currentStep === 1">
+      <div class="step-num">{{ currentStep > 1 ? '✓' : '1' }}</div>
+      <span>Elige Prenda</span>
+    </div>
+    <div class="step-sep"></div>
+    <div class="step" [class.done]="currentStep > 2" [class.active]="currentStep === 2">
+      <div class="step-num">{{ currentStep > 2 ? '✓' : '2' }}</div>
+      <span>Diseña</span>
+    </div>
+    <div class="step-sep"></div>
+    <div class="step" [class.active]="currentStep === 3">
+      <div class="step-num">3</div>
+      <span>Confirmar</span>
+    </div>
+  </div>
+  
+  <button class="btn btn-ghost btn-sm" (click)="goToHome()">
+    ← Volver al catálogo
+  </button>
+</div>
+
+<!-- ════════════════════════════════════════
+     SIDEBAR + MAIN LAYOUT
+     ════════════════════════════════════════ -->
+<div class="layout-container">
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar" [class.collapsed]="sidebarCollapsed">
+    <button class="sidebar-toggle" (click)="toggleSidebar()">
+      <i [class]="'pi ' + (sidebarCollapsed ? 'pi-angle-right' : 'pi-angle-left')"></i>
+    </button>
+    
+    <div class="sidebar-content">
+      <!-- Main Navigation -->
+      <nav class="sidebar-nav">
+        <a class="nav-item active" (click)="navigateToDesigns()">
+          <i class="pi pi-palette"></i>
+          <span class="nav-text">Personalizar Diseños</span>
+        </a>
+        
+        <a class="nav-item" (click)="navigateToOrders()">
+          <i class="pi pi-shopping-bag"></i>
+          <span class="nav-text">Ver Pedidos</span>
+        </a>
+      </nav>
+      
+      <!-- Secondary Actions -->
+      <div class="sidebar-footer">
+        <button class="footer-btn" (click)="toggleTheme()">
+          <i [class]="'pi ' + (getCurrentTheme() === 'light' ? 'pi-moon' : 'pi-sun')"></i>
+          <span class="nav-text">{{ getCurrentTheme() === 'dark' ? 'Tema Claro' : 'Tema Oscuro' }}</span>
+        </button>
+        
+        <button class="footer-btn logout" (click)="logout()">
+          <i class="pi pi-sign-out"></i>
+          <span class="nav-text">Cerrar Sesión</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+  
+  <!-- ══ MAIN CONTENT ══ -->
+  <main class="main-content">
+<!-- ════════════════════════════════════════
+     STEP 1 - GARMENT SELECTION
+     ════════════════════════════════════════ -->
+<div class="step-content" *ngIf="currentStep === 1">
+  <div class="step-title">Elige tu prenda</div>
+  <div class="step-subtitle">Selecciona el tipo de prenda sobre la que quieres imprimir tu diseño</div>
+  
+  <div class="garments-grid">
+    <div
+      *ngFor="let garment of garments"
+      class="garment-card"
+      [class.selected]="selectedGarment?.id === garment.id"
+      (click)="selectGarment(garment)">
+      <div class="garment-check">✓</div>
+      <div class="garment-icon">{{ garment.icon }}</div>
+      <div class="garment-name">{{ garment.name }}</div>
+      <div class="garment-price">Desde S/. {{ garment.basePrice.toFixed(2) }}</div>
+    </div>
+  </div>
+  
+  <div class="step-nav">
+    <div></div>
+    <button class="btn btn-primary" (click)="continueToDesign()">
+      Continuar → Diseñar
+    </button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     STEP 2 - DESIGN & CUSTOMIZATION
+     ════════════════════════════════════════ -->
+<div class="step-content" *ngIf="currentStep === 2">
+  <div class="step-header">
+    <div>
+      <div class="step-title">
+        Personaliza tu <span class="gradient-text">{{ selectedGarment?.name }}</span>
+      </div>
+      <div class="step-subtitle">
+        Selecciona color, talla y personaliza el diseño en el área de impresión
+      </div>
+    </div>
+    <button class="btn btn-ghost btn-sm" (click)="backToGarmentSelection()">
+      ← Cambiar prenda
+    </button>
+  </div>
+
+  <div class="configurator">
+    <!-- ── MAIN CANVAS AREA ── -->
+    <div class="main-area">
+      <!-- Canvas Editor -->
+      <div class="canvas-section">
+        <div class="canvas-toolbar">
+          <button class="tool-btn active">
+            🖱 Seleccionar
+          </button>
+          <button class="tool-btn" (click)="addText()">
+            T Texto
+          </button>
+          <button class="tool-btn" (click)="addImage()">
+            🖼 Imagen
+          </button>
+          
+          <div class="tool-sep"></div>
+          
+          <div class="view-tabs">
+            <button
+              *ngFor="let view of views"
+              class="view-tab"
+              [class.active]="selectedView === view"
+              (click)="changeView(view)">
+              {{ view }}
+            </button>
+          </div>
+          
+          <div class="tool-sep"></div>
+          
+          <button class="tool-btn" (click)="undoLastAction()">
+            ↩ Deshacer
+          </button>
+          <button class="tool-btn" (click)="deleteSelected()">
+            🗑 Eliminar
+          </button>
+          <button class="tool-btn" (click)="clearCanvas()">
+            🧹 Limpiar
+          </button>
+        </div>
+        
+        <div class="canvas-area">
+          <div class="canvas-wrapper">
+            <canvas #canvasElement></canvas>
+          </div>
+        </div>
+        
+        <div class="canvas-hints">
+          <div class="hint">🖱 Arrastra para mover</div>
+          <div class="hint">⤡ Esquinas para escalar</div>
+          <div class="hint">↻ Para rotar</div>
+          <div class="hint">⌨ Delete para eliminar</div>
+        </div>
+      </div>
+
+      <!-- Color & Size Options -->
+      <div class="options-row">
+        <!-- Color Selection -->
+        <div class="option-section">
+          <div class="option-title">🎨 Color de Prenda</div>
+          <div class="color-grid">
+            <div
+              *ngFor="let color of colors"
+              class="color-swatch"
+              [class.active]="selectedColor.hex === color.hex"
+              [style.background]="color.hex"
+              [style.border]="color.hex === '#ffffff' ? '2px solid #ddd' : 'none'"
+              [attr.data-name]="color.name"
+              (click)="selectColor(color)">
+            </div>
+          </div>
+          <div class="color-selected">
+            Seleccionado:
+            <span class="color-name">{{ selectedColor.name }}</span>
+          </div>
+        </div>
+
+        <!-- Size Selection -->
+        <div class="option-section">
+          <div class="option-title">📐 Talla</div>
+          <div class="sizes-grid">
+            <button
+              *ngFor="let size of sizes"
+              class="size-btn"
+              [class.active]="selectedSize.name === size.name"
+              [class.unavailable]="!size.available"
+              [disabled]="!size.available"
+              (click)="selectSize(size)">
+              {{ size.name }}
+            </button>
+          </div>
+          <div class="size-legend">
+            <span class="legend-item"><span class="dot unavailable"></span> Sin stock</span>
+            <span class="legend-item"><span class="dot available"></span> Disponible</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SIDE PANEL ── -->
+    <div class="side-panel">
+      <!-- Summary Card -->
+      <div class="summary-card">
+        <div class="summary-title">📋 Resumen</div>
+        
+        <div class="summary-item">
+          <span>Prenda</span>
+          <span>{{ selectedGarment?.name }}</span>
+        </div>
+        
+        <div class="summary-item">
+          <span>Color</span>
+          <span class="color-info">
+            <div class="color-dot" [style.background]="selectedColor.hex"></div>
+            {{ selectedColor.name }}
+          </span>
+        </div>
+        
+        <div class="summary-item">
+          <span>Talla</span>
+          <span>{{ selectedSize.name }}</span>
+        </div>
+        
+        <div class="summary-item">
+          <span>Cantidad</span>
+          <div class="qty-control">
+            <button class="qty-btn" (click)="changeQuantity(-1)">−</button>
+            <div class="qty-value">{{ quantity }}</div>
+            <button class="qty-btn" (click)="changeQuantity(1)">+</button>
+          </div>
+        </div>
+        
+        <div class="summary-item">
+          <span>Precio base</span>
+          <span>S/. {{ (selectedGarment?.basePrice ?? 0).toFixed(2) }}</span>
+        </div>
+        
+        <div class="summary-item">
+          <span>Personalización</span>
+          <span>S/. {{ designPrice.toFixed(2) }}</span>
+        </div>
+        
+        <div class="summary-total">
+          <span>Total</span>
+          <span class="total-price">S/. {{ getTotal().toFixed(2) }}</span>
+        </div>
+      </div>
+
+      <!-- Size Guide Card -->
+      <div class="summary-card">
+        <div class="summary-title">💡 Guía de tallas</div>
+        <table class="size-guide-table">
+          <thead>
+            <tr>
+              <th>Talla</th>
+              <th>Pecho</th>
+              <th>Largo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>S</td>
+              <td>88cm</td>
+              <td>68cm</td>
+            </tr>
+            <tr [class.highlighted]="selectedSize.name === 'M'">
+              <td>M</td>
+              <td>94cm</td>
+              <td>71cm</td>
+            </tr>
+            <tr [class.highlighted]="selectedSize.name === 'L'">
+              <td>L</td>
+              <td>100cm</td>
+              <td>74cm</td>
+            </tr>
+            <tr>
+              <td>XL</td>
+              <td>108cm</td>
+              <td>77cm</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Action Buttons -->
+      <button class="btn btn-primary btn-full" (click)="continueToConfirmation()">
+        Confirmar Pedido →
+      </button>
+      <button class="btn btn-ghost btn-full" (click)="saveDesign()">
+        💾 Guardar borrador
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     STEP 3 - CONFIRMATION
+     ════════════════════════════════════════ -->
+<div class="step-content" *ngIf="currentStep === 3">
+  <div class="step-title">
+    Confirmar <span class="gradient-text">Pedido</span>
+  </div>
+  <div class="step-subtitle">
+    Revisa todos los detalles antes de hacer el pedido
+  </div>
+
+  <div class="confirmation-layout">
+    <!-- Order Details -->
+    <div class="details-area">
+      <div class="option-section">
+        <div class="option-title">👕 Detalle de la prenda</div>
+        <div class="product-detail">
+          <div class="product-icon">{{ selectedGarment?.icon }}</div>
+          <div class="product-info">
+            <div class="product-name">{{ selectedGarment?.name }} Premium</div>
+            <div class="product-specs">
+              Color: {{ selectedColor.name }} • Talla: {{ selectedSize.name }} • Cantidad: {{ quantity }}
+            </div>
+            <div class="product-specs">
+              Zona de impresión: {{ selectedView }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="option-section">
+        <div class="option-title">📦 Datos de entrega</div>
+        <div class="delivery-grid">
+          <div class="delivery-field">
+            <label>Nombres</label>
+            <div class="field-value">Carlos Mendoza</div>
+          </div>
+          <div class="delivery-field">
+            <label>Teléfono</label>
+            <div class="field-value">+51 987 654 321</div>
+          </div>
+          <div class="delivery-field full-width">
+            <label>Ciudad</label>
+            <div class="field-value">Lima, Perú</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary Panel -->
+    <div class="side-panel">
+      <div class="summary-card">
+        <div class="summary-title">💰 Total del pedido</div>
+        
+        <div class="summary-item">
+          <span>Subtotal</span>
+          <span>S/. {{ getSubtotal().toFixed(2) }}</span>
+        </div>
+        
+        <div class="summary-item">
+          <span>Envío</span>
+          <span class="success-text">Gratis</span>
+        </div>
+        
+        <div class="summary-total">
+          <span>Total</span>
+          <span class="total-price">S/. {{ getTotal().toFixed(2) }}</span>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-full" (click)="confirmOrder()">
+        ✅ Confirmar y Pagar
+      </button>
+      <button class="btn btn-ghost btn-full" (click)="backToDesign()">
+        ← Editar diseño
+      </button>
+    </div>
+  </div>
+</div>
+
+  </main>
+</div>
