@@ -38,6 +38,17 @@ interface DesignStep {
   title: string;
 }
 
+// Estado individual por prenda
+interface GarmentState {
+  garmentId: string;
+  color: GarmentColor;
+  size: Size;
+  quantity: number;
+  selectedView: string;
+  canvasData?: string;
+  configured: boolean;
+}
+
 @Component({
   selector: 'app-custom-design',
   standalone: true,
@@ -102,39 +113,30 @@ export class CustomDesignComponent implements OnInit, AfterViewInit {
   
   // View options
   views: string[] = ['Frente', 'Espalda', 'Manga Izq.', 'Manga Der.'];
-  selectedView = 'Frente';
   
-  // Current selection
-  selectedGarment: Garment | null = null;
-  selectedColor: GarmentColor = this.colors[0];
-  selectedSize: Size = this.sizes[2]; // M by default
-  quantity = 1;
+  // Múltiple selección de prendas
+  selectedGarments: Set<string> = new Set();
+  activeGarmentId: string | null = null;
+  garmentStates: Map<string, GarmentState> = new Map();
   
   // Pricing
   designPrice = 10.00;
   shippingPrice = 0.00;
-  
-  // Canvas state
-  garmentBackgroundColor = '#ffffff';
   
   // Sidebar state
   sidebarCollapsed = false;
   
   ngOnInit(): void {
     // Always start at step 1 when navigating to this page
-    // Users can manually continue their design if needed
     this.currentStep = 1;
-    this.selectedGarment = null;
+    this.selectedGarments.clear();
+    this.garmentStates.clear();
+    this.activeGarmentId = null;
     
     // Clear any previous session data when starting fresh
     if (typeof window !== 'undefined') {
-      // Optionally: You could show a toast if there was a saved design
-      const savedGarment = localStorage.getItem('printcraft-current-garment');
-      if (savedGarment) {
-        // Clear old session data
-        localStorage.removeItem('printcraft-current-garment');
-        localStorage.removeItem('printcraft-current-design');
-      }
+      localStorage.removeItem('printcraft-selected-garments');
+      localStorage.removeItem('printcraft-garment-states');
     }
   }
   
@@ -145,27 +147,50 @@ export class CustomDesignComponent implements OnInit, AfterViewInit {
   }
   
   // ═══════════════════════════════════════
-  // STEP 1 - GARMENT SELECTION
+  // STEP 1 - GARMENT SELECTION (MÚLTIPLE)
   // ═══════════════════════════════════════
   
-  selectGarment(garment: Garment): void {
-    this.selectedGarment = garment;
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('printcraft-current-garment', JSON.stringify(garment));
+  toggleGarmentSelection(garment: Garment): void {
+    if (this.selectedGarments.has(garment.id)) {
+      // Deseleccionar
+      this.selectedGarments.delete(garment.id);
+      this.garmentStates.delete(garment.id);
+    } else {
+      // Seleccionar y crear estado inicial
+      this.selectedGarments.add(garment.id);
+      this.garmentStates.set(garment.id, {
+        garmentId: garment.id,
+        color: this.colors[0], // Blanco por defecto
+        size: this.sizes[2],   // M por defecto
+        quantity: 1,
+        selectedView: 'Frente',
+        configured: false
+      });
     }
   }
   
+  isGarmentSelected(garmentId: string): boolean {
+    return this.selectedGarments.has(garmentId);
+  }
+  
+  getSelectedCount(): number {
+    return this.selectedGarments.size;
+  }
+  
   continueToDesign(): void {
-    if (!this.selectedGarment) {
+    if (this.selectedGarments.size === 0) {
       this.messageService.add({
         severity: 'warn',
         summary: 'Advertencia',
-        detail: 'Por favor selecciona una prenda'
+        detail: 'Por favor selecciona al menos una prenda'
       });
       return;
     }
     
     this.currentStep = 2;
+    
+    // Activar la primera prenda seleccionada
+    this.activeGarmentId = Array.from(this.selectedGarments)[0];
     
     // Initialize canvas after view update
     setTimeout(() => {
@@ -174,8 +199,71 @@ export class CustomDesignComponent implements OnInit, AfterViewInit {
   }
   
   // ═══════════════════════════════════════
-  // STEP 2 - DESIGN & CUSTOMIZATION
+  // STEP 2 - DESIGN & CUSTOMIZATION (MÚLTIPLES PRENDAS)
   // ═══════════════════════════════════════
+  
+  switchToGarment(garmentId: string): void {
+    if (!this.activeGarmentId) return;
+    
+    // Guardar el canvas actual
+    this.saveCurrentCanvas();
+    
+    // Cambiar a la nueva prenda
+    this.activeGarmentId = garmentId;
+    
+    // Reinicializar canvas con los datos de la nueva prenda
+    setTimeout(() => {
+      this.initializeCanvas();
+      this.loadGarmentCanvas(garmentId);
+    }, 50);
+    
+    this.messageService.add({
+      severity: 'info',
+      summary: 'Prenda cambiada',
+      detail: `Ahora estás editando: ${this.getGarmentName(garmentId)}`
+    });
+  }
+  
+  saveCurrentCanvas(): void {
+    if (!this.canvas || !this.activeGarmentId) return;
+    
+    const state = this.garmentStates.get(this.activeGarmentId);
+    if (state) {
+      state.canvasData = JSON.stringify(this.canvas.toJSON());
+      state.configured = true;
+    }
+  }
+  
+  loadGarmentCanvas(garmentId: string): void {
+    const state = this.garmentStates.get(garmentId);
+    if (state && state.canvasData && this.canvas) {
+      this.canvas.loadFromJSON(state.canvasData).then(() => {
+        this.canvas.renderAll();
+      });
+    }
+  }
+  
+  getActiveGarment(): Garment | undefined {
+    if (!this.activeGarmentId) return undefined;
+    return this.garments.find(g => g.id === this.activeGarmentId);
+  }
+  
+  getActiveState(): GarmentState | undefined {
+    if (!this.activeGarmentId) return undefined;
+    return this.garmentStates.get(this.activeGarmentId);
+  }
+  
+  getGarmentName(garmentId: string): string {
+    return this.garments.find(g => g.id === garmentId)?.name || '';
+  }
+  
+  getGarmentIcon(garmentId: string): string {
+    return this.garments.find(g => g.id === garmentId)?.icon || '';
+  }
+  
+  isGarmentConfigured(garmentId: string): boolean {
+    return this.garmentStates.get(garmentId)?.configured || false;
+  }
   
   initializeCanvas(): void {
     // SSR Safety: Only initialize canvas in browser
@@ -190,12 +278,9 @@ export class CustomDesignComponent implements OnInit, AfterViewInit {
     // Add print zone guide
     this.addPrintZone();
     
-    // Load saved design if exists
-    const savedDesign = localStorage.getItem('printcraft-current-design');
-    if (savedDesign) {
-      this.canvas.loadFromJSON(savedDesign).then(() => {
-        this.canvas.renderAll();
-      });
+    // Load saved design for this specific garment
+    if (this.activeGarmentId) {
+      this.loadGarmentCanvas(this.activeGarmentId);
     }
   }
   
@@ -219,17 +304,22 @@ export class CustomDesignComponent implements OnInit, AfterViewInit {
   }
   
   changeView(view: string): void {
-    this.selectedView = view;
-    this.messageService.add({
-      severity: 'info',
-      summary: 'Vista cambiada',
-      detail: `Ahora estás editando: ${view}`
-    });
+    const state = this.getActiveState();
+    if (state) {
+      state.selectedView = view;
+      this.messageService.add({
+        severity: 'info',
+        summary: 'Vista cambiada',
+        detail: `Ahora estás editando: ${view}`
+      });
+    }
   }
   
   selectColor(color: GarmentColor): void {
-    this.selectedColor = color;
-    this.garmentBackgroundColor = color.hex;
+    const state = this.getActiveState();
+    if (!state) return;
+    
+    state.color = color;
     
     // Update canvas background to simulate garment color change
     if (this.canvas) {
@@ -240,11 +330,37 @@ export class CustomDesignComponent implements OnInit, AfterViewInit {
   
   selectSize(size: Size): void {
     if (!size.available) return;
-    this.selectedSize = size;
+    const state = this.getActiveState();
+    if (state) {
+      state.size = size;
+    }
   }
   
-  changeQuantity(delta: number): void {
-    this.quantity = Math.max(1, this.quantity + delta);
+  changeQuantity(garmentId: string, delta: number): void {
+    const state = this.garmentStates.get(garmentId);
+    if (state) {
+      state.quantity = Math.max(1, state.quantity + delta);
+    }
+  }
+  
+  // ═══════════════════════════════════════
+  // PRICING HELPERS
+  // ═══════════════════════════════════════
+  
+  getGarmentById(garmentId: string): Garment | undefined {
+    return this.garments.find(g => g.id === garmentId);
+  }
+  
+  getGarmentPrice(garmentId: string): number {
+    const garment = this.getGarmentById(garmentId);
+    const basePrice = garment?.basePrice || 0;
+    return basePrice + this.designPrice;
+  }
+  
+  getGarmentSubtotal(garmentId: string): number {
+    const state = this.garmentStates.get(garmentId);
+    if (!state) return 0;
+    return this.getGarmentPrice(garmentId) * state.quantity;
   }
   
   // ═══════════════════════════════════════
@@ -358,13 +474,18 @@ export class CustomDesignComponent implements OnInit, AfterViewInit {
   saveDesign(): void {
     if (typeof window === 'undefined') return;
     
-    const json = JSON.stringify(this.canvas.toJSON());
-    localStorage.setItem('printcraft-current-design', json);
+    // Guardar canvas actual
+    this.saveCurrentCanvas();
+    
+    // Guardar todos los estados
+    const statesArray = Array.from(this.garmentStates.entries());
+    localStorage.setItem('printcraft-garment-states', JSON.stringify(statesArray));
+    localStorage.setItem('printcraft-selected-garments', JSON.stringify(Array.from(this.selectedGarments)));
     
     this.messageService.add({
       severity: 'success',
       summary: 'Borrador guardado',
-      detail: 'Tu diseño se guardó correctamente'
+      detail: `${this.selectedGarments.size} prenda(s) guardada(s) correctamente`
     });
   }
   
@@ -393,13 +514,13 @@ export class CustomDesignComponent implements OnInit, AfterViewInit {
     this.messageService.add({
       severity: 'success',
       summary: 'Pedido confirmado',
-      detail: 'Redirigiendo a la página de pago...'
+      detail: `${this.selectedGarments.size} prenda(s) agregada(s) al pedido`
     });
     
     // Clear saved data
     if (typeof window !== 'undefined') {
-      localStorage.removeItem('printcraft-current-garment');
-      localStorage.removeItem('printcraft-current-design');
+      localStorage.removeItem('printcraft-selected-garments');
+      localStorage.removeItem('printcraft-garment-states');
     }
     
     // Navigate to payment or admin
@@ -413,8 +534,14 @@ export class CustomDesignComponent implements OnInit, AfterViewInit {
   // ═══════════════════════════════════════
   
   getSubtotal(): number {
-    if (!this.selectedGarment) return 0;
-    return (this.selectedGarment.basePrice + this.designPrice) * this.quantity;
+    let total = 0;
+    this.garmentStates.forEach((state, garmentId) => {
+      const garment = this.garments.find(g => g.id === garmentId);
+      if (garment) {
+        total += (garment.basePrice + this.designPrice) * state.quantity;
+      }
+    });
+    return total;
   }
   
   getTotal(): number {
@@ -436,13 +563,15 @@ export class CustomDesignComponent implements OnInit, AfterViewInit {
   navigateToDesigns(): void {
     // Clear any previous design session when starting a new one
     if (typeof window !== 'undefined') {
-      localStorage.removeItem('printcraft-current-garment');
-      localStorage.removeItem('printcraft-current-design');
+      localStorage.removeItem('printcraft-selected-garments');
+      localStorage.removeItem('printcraft-garment-states');
     }
     
     // Reset to step 1
     this.currentStep = 1;
-    this.selectedGarment = null;
+    this.selectedGarments.clear();
+    this.garmentStates.clear();
+    this.activeGarmentId = null;
     
     // If already on the route, just reset the state
     if (this.router.url === '/custom-design') {
@@ -473,8 +602,8 @@ export class CustomDesignComponent implements OnInit, AfterViewInit {
   logout(): void {
     // Clear any design session data
     if (typeof window !== 'undefined') {
-      localStorage.removeItem('printcraft-current-garment');
-      localStorage.removeItem('printcraft-current-design');
+      localStorage.removeItem('printcraft-selected-garments');
+      localStorage.removeItem('printcraft-garment-states');
     }
     
     this.authService.logout();

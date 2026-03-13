@@ -74,18 +74,26 @@
   <!-- ══ MAIN CONTENT ══ -->
   <main class="main-content">
 <!-- ════════════════════════════════════════
-     STEP 1 - GARMENT SELECTION
+     STEP 1 - GARMENT SELECTION (MÚLTIPLE)
      ════════════════════════════════════════ -->
 <div class="step-content" *ngIf="currentStep === 1">
-  <div class="step-title">Elige tu prenda</div>
-  <div class="step-subtitle">Selecciona el tipo de prenda sobre la que quieres imprimir tu diseño</div>
+  <div class="step-title">Elige tus prendas</div>
+  <div class="step-subtitle">Selecciona una o más prendas para personalizar juntas</div>
+  
+  <!-- Selection hint -->
+  <div class="selection-hint" *ngIf="getSelectedCount() > 0">
+    <i class="pi pi-check-circle"></i>
+    <span>Prendas seleccionadas: <strong class="selection-count">{{ getSelectedCount() }}</strong></span>
+    <span style="color:#D1D5DB">|</span>
+    <span style="font-size:12px">Puedes seleccionar varias a la vez</span>
+  </div>
   
   <div class="garments-grid">
     <div
       *ngFor="let garment of garments"
       class="garment-card"
-      [class.selected]="selectedGarment?.id === garment.id"
-      (click)="selectGarment(garment)">
+      [class.selected]="isGarmentSelected(garment.id)"
+      (click)="toggleGarmentSelection(garment)">
       <div class="garment-check">✓</div>
       <div class="garment-icon">{{ garment.icon }}</div>
       <div class="garment-name">{{ garment.name }}</div>
@@ -94,29 +102,46 @@
   </div>
   
   <div class="step-nav">
-    <div></div>
-    <button class="btn btn-primary" (click)="continueToDesign()">
-      Continuar → Diseñar
+    <span class="no-selection-msg" *ngIf="getSelectedCount() === 0">
+      Selecciona al menos una prenda para continuar
+    </span>
+    <button 
+      class="btn btn-primary" 
+      (click)="continueToDesign()"
+      [disabled]="getSelectedCount() === 0">
+      Continuar → Diseñar ({{ getSelectedCount() }})
     </button>
   </div>
 </div>
 
 <!-- ════════════════════════════════════════
-     STEP 2 - DESIGN & CUSTOMIZATION
+     STEP 2 - DESIGN & CUSTOMIZATION (MÚLTIPLES PRENDAS)
      ════════════════════════════════════════ -->
 <div class="step-content" *ngIf="currentStep === 2">
   <div class="step-header">
     <div>
-      <div class="step-title">
-        Personaliza tu <span class="gradient-text">{{ selectedGarment?.name }}</span>
-      </div>
+      <div class="step-title">Personaliza tus prendas</div>
       <div class="step-subtitle">
-        Selecciona color, talla y personaliza el diseño en el área de impresión
+        Selecciona una prenda en las pestañas para editar su diseño
       </div>
     </div>
     <button class="btn btn-ghost btn-sm" (click)="backToGarmentSelection()">
-      ← Cambiar prenda
+      ← Cambiar prendas
     </button>
+  </div>
+  
+  <!-- Garment Tabs -->
+  <div class="garment-tabs">
+    <div
+      *ngFor="let garmentId of selectedGarments"
+      class="gtab"
+      [class.active]="activeGarmentId === garmentId"
+      [class.configured]="isGarmentConfigured(garmentId)"
+      (click)="switchToGarment(garmentId)">
+      <span class="gtab-icon">{{ getGarmentIcon(garmentId) }}</span>
+      <span>{{ getGarmentName(garmentId) }}</span>
+      <span class="gtab-badge">✓</span>
+    </div>
   </div>
 
   <div class="configurator">
@@ -141,7 +166,7 @@
             <button
               *ngFor="let view of views"
               class="view-tab"
-              [class.active]="selectedView === view"
+              [class.active]="getActiveState()?.selectedView === view"
               (click)="changeView(view)">
               {{ view }}
             </button>
@@ -183,7 +208,7 @@
             <div
               *ngFor="let color of colors"
               class="color-swatch"
-              [class.active]="selectedColor.hex === color.hex"
+              [class.active]="getActiveState()?.color?.hex === color.hex"
               [style.background]="color.hex"
               [style.border]="color.hex === '#ffffff' ? '2px solid #ddd' : 'none'"
               [attr.data-name]="color.name"
@@ -192,7 +217,7 @@
           </div>
           <div class="color-selected">
             Seleccionado:
-            <span class="color-name">{{ selectedColor.name }}</span>
+            <span class="color-name">{{ getActiveState()?.color?.name || 'Blanco' }}</span>
           </div>
         </div>
 
@@ -203,7 +228,7 @@
             <button
               *ngFor="let size of sizes"
               class="size-btn"
-              [class.active]="selectedSize.name === size.name"
+              [class.active]="getActiveState()?.size?.name === size.name"
               [class.unavailable]="!size.available"
               [disabled]="!size.available"
               (click)="selectSize(size)">
@@ -222,44 +247,39 @@
     <div class="side-panel">
       <!-- Summary Card -->
       <div class="summary-card">
-        <div class="summary-title">📋 Resumen</div>
+        <div class="summary-title">📋 Resumen del Pedido</div>
         
-        <div class="summary-item">
-          <span>Prenda</span>
-          <span>{{ selectedGarment?.name }}</span>
-        </div>
-        
-        <div class="summary-item">
-          <span>Color</span>
-          <span class="color-info">
-            <div class="color-dot" [style.background]="selectedColor.hex"></div>
-            {{ selectedColor.name }}
-          </span>
-        </div>
-        
-        <div class="summary-item">
-          <span>Talla</span>
-          <span>{{ selectedSize.name }}</span>
-        </div>
-        
-        <div class="summary-item">
-          <span>Cantidad</span>
-          <div class="qty-control">
-            <button class="qty-btn" (click)="changeQuantity(-1)">−</button>
-            <div class="qty-value">{{ quantity }}</div>
-            <button class="qty-btn" (click)="changeQuantity(1)">+</button>
+        <!-- Lista de prendas seleccionadas -->
+        <div class="summary-items-list">
+          <div *ngFor="let garmentId of selectedGarments" class="summary-garment-item">
+            <div class="garment-item-header">
+              <span class="garment-item-icon">{{ getGarmentIcon(garmentId) }}</span>
+              <div class="garment-item-info">
+                <div class="garment-item-name">{{ getGarmentName(garmentId) }}</div>
+                <div class="garment-item-meta" *ngIf="garmentStates.get(garmentId) as state">
+                  {{ state.color.name }} • {{ state.size.name }}
+                </div>
+              </div>
+              <div class="garment-item-price" *ngIf="garmentStates.get(garmentId) as state">
+                S/. {{ getGarmentPrice(garmentId).toFixed(2) }}
+              </div>
+            </div>
+            
+            <div class="garment-item-qty" *ngIf="garmentStates.get(garmentId) as state">
+              <span>Cantidad:</span>
+              <div class="qty-control">
+                <button class="qty-btn" (click)="changeQuantity(garmentId, -1)">−</button>
+                <div class="qty-value">{{ state.quantity }}</div>
+                <button class="qty-btn" (click)="changeQuantity(garmentId, 1)">+</button>
+              </div>
+              <span class="item-subtotal">
+                S/. {{ getGarmentSubtotal(garmentId).toFixed(2) }}
+              </span>
+            </div>
           </div>
         </div>
         
-        <div class="summary-item">
-          <span>Precio base</span>
-          <span>S/. {{ (selectedGarment?.basePrice ?? 0).toFixed(2) }}</span>
-        </div>
-        
-        <div class="summary-item">
-          <span>Personalización</span>
-          <span>S/. {{ designPrice.toFixed(2) }}</span>
-        </div>
+        <div class="summary-divider"></div>
         
         <div class="summary-total">
           <span>Total</span>
@@ -284,12 +304,12 @@
               <td>88cm</td>
               <td>68cm</td>
             </tr>
-            <tr [class.highlighted]="selectedSize.name === 'M'">
+            <tr [class.highlighted]="getActiveState()?.size?.name === 'M'">
               <td>M</td>
               <td>94cm</td>
               <td>71cm</td>
             </tr>
-            <tr [class.highlighted]="selectedSize.name === 'L'">
+            <tr [class.highlighted]="getActiveState()?.size?.name === 'L'">
               <td>L</td>
               <td>100cm</td>
               <td>74cm</td>
@@ -322,23 +342,26 @@
     Confirmar <span class="gradient-text">Pedido</span>
   </div>
   <div class="step-subtitle">
-    Revisa todos los detalles antes de hacer el pedido
+    Revisa todos los detalles de tus {{ getSelectedCount() }} prenda(s) antes de confirmar
   </div>
 
   <div class="confirmation-layout">
     <!-- Order Details -->
     <div class="details-area">
       <div class="option-section">
-        <div class="option-title">👕 Detalle de la prenda</div>
-        <div class="product-detail">
-          <div class="product-icon">{{ selectedGarment?.icon }}</div>
-          <div class="product-info">
-            <div class="product-name">{{ selectedGarment?.name }} Premium</div>
+        <div class="option-title">👕 Prendas Personalizadas ({{ getSelectedCount() }})</div>
+        
+        <!-- Lista de todas las prendas -->
+        <div *ngFor="let garmentId of selectedGarments; let i = index" class="product-detail">
+          <div class="product-number">{{ i + 1 }}</div>
+          <div class="product-icon">{{ getGarmentIcon(garmentId) }}</div>
+          <div class="product-info" *ngIf="garmentStates.get(garmentId) as state">
+            <div class="product-name">{{ getGarmentName(garmentId) }} Premium</div>
             <div class="product-specs">
-              Color: {{ selectedColor.name }} • Talla: {{ selectedSize.name }} • Cantidad: {{ quantity }}
+              Color: {{ state.color.name }} • Talla: {{ state.size.name }} • Cantidad: {{ state.quantity }}
             </div>
             <div class="product-specs">
-              Zona de impresión: {{ selectedView }}
+              Zona de impresión: {{ state.selectedView }}
             </div>
           </div>
         </div>
